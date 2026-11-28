@@ -10,10 +10,10 @@ export default function PartySummaryBar({ summary }) {
   return (
     <section className="party-strip" aria-label="各政黨領先縣市統計">
       <div className="party-strip-top">
-        <h2 className="section-heading">全台 22 縣市目前領先分布</h2>
+        <h2 className="section-heading">全台 22 縣市當選與領先分布</h2>
         <span className="section-meta mono">
-          已開完 {summary?.completedCities ?? 0} / {totalCities} 縣市 · 數學勾稽通過{' '}
-          {summary?.verifiedCities ?? 0} / {summary?.loadedCities ?? 0}
+          確認當選 {summary?.electedCount ?? 0} · 推估當選 {summary?.projectedCount ?? 0} · 已開完{' '}
+          {summary?.completedCities ?? 0}/{totalCities}
         </span>
       </div>
 
@@ -49,7 +49,7 @@ export default function PartySummaryBar({ summary }) {
                 <div>
                   <div className="party-stat-name">{p.party}</div>
                   <div className="party-stat-sub">
-                    六都領先 {p.sixLeading} · 已開完 {p.completed}
+                    當選 {p.elected ?? 0} · 推估 {p.projected ?? 0} · 六都 {p.sixLeading}
                   </div>
                 </div>
               </div>

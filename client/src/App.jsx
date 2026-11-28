@@ -7,6 +7,7 @@ import PartySummaryBar from './components/PartySummaryBar';
 import TaiwanMap from './components/TaiwanMap';
 import CityCard from './components/CityCard';
 import CityDetail from './components/CityDetail';
+import WinnersPanel from './components/WinnersPanel';
 import ReferendumPanel from './components/ReferendumPanel';
 import AuditPanel from './components/AuditPanel';
 
@@ -14,7 +15,7 @@ function readUrlState() {
   const params = new URLSearchParams(window.location.search);
   const city = params.get('city') || null;
   const tabParam = params.get('tab');
-  const validTabs = ['overview', 'battleground', 'map', 'referendum', 'audit'];
+  const validTabs = ['overview', 'winners', 'battleground', 'map', 'referendum', 'audit'];
   const tab = validTabs.includes(tabParam) ? tabParam : 'overview';
   return { city, tab };
 }
@@ -195,6 +196,15 @@ export default function App() {
     [cities]
   );
 
+  const winnersCount = useMemo(
+    () =>
+      cities.filter((c) => {
+        const st = c.electionCall?.status;
+        return st === 'ELECTED' || st === 'PROJECTED' || c.isComplete;
+      }).length,
+    [cities]
+  );
+
   const displayedCities = useMemo(() => {
     let list = activeTab === 'battleground' ? closeRaceCities : cities;
 
@@ -254,6 +264,7 @@ export default function App() {
         onForceSync={handleForceSync}
         syncing={syncing}
         closeRaceCount={closeRaceCities.length}
+        winnersCount={winnersCount}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         soundEnabled={soundEnabled}
@@ -295,6 +306,8 @@ export default function App() {
             onBack={handleBackOverview}
             onSelectCity={handleSelectCity}
           />
+        ) : activeTab === 'winners' ? (
+          <WinnersPanel cities={cities} summary={summary} onSelectCity={handleSelectCity} />
         ) : activeTab === 'referendum' ? (
           <ReferendumPanel referendum={referendum} />
         ) : activeTab === 'audit' ? (

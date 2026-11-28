@@ -807,6 +807,79 @@ select {
   color: var(--status-verified);
 }
 
+.tag-elected {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #15803d;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.tag-projected {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #d97706;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.tag-likely {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(37, 99, 235, 0.14);
+  color: #2563eb;
+  white-space: nowrap;
+}
+
+.tag-counting {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--pill-bg);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.winner-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  margin-bottom: 14px;
+}
+
+.winner-callout.ELECTED {
+  border-color: #16a34a;
+  background: var(--status-verified-bg);
+}
+
+.winner-callout.PROJECTED {
+  border-color: #d97706;
+  background: var(--status-syncing-bg);
+}
+
 .verify-pill {
   font-size: 11px;
   font-weight: 600;

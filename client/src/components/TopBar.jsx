@@ -14,6 +14,7 @@ export default function TopBar({
   onForceSync,
   syncing,
   closeRaceCount,
+  winnersCount,
   theme,
   onToggleTheme,
   soundEnabled,
@@ -67,6 +68,14 @@ export default function TopBar({
             onClick={() => onSelectTab('overview')}
           >
             全台總覽 (22)
+          </button>
+          <button
+            type="button"
+            id="nav-winners"
+            className={`nav-tab ${activeTab === 'winners' ? 'active' : ''}`}
+            onClick={() => onSelectTab('winners')}
+          >
+            當選名單 ({winnersCount})
           </button>
           <button
             type="button"

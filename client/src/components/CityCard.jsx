@@ -3,7 +3,10 @@ import { fmtNum, fmtPct, getPartyStyle } from '../utils/format';
 
 export default function CityCard({ city, flashing, pinned, onTogglePin, onSelect }) {
   const topCandidates = city.candidates.slice(0, 3);
-  const isClose = city.totalCandidateVotes > 0 && city.leadMarginPct < 5 && !city.isComplete;
+  const call = city.electionCall || null;
+  const isElected = call?.status === 'ELECTED' || city.isComplete || city.isOfficialElected;
+  const isProjected = !isElected && call?.status === 'PROJECTED';
+  const isClose = city.totalCandidateVotes > 0 && city.leadMarginPct < 5 && !isElected && !isProjected;
   const verifyStatus = city.verification?.status || 'VERIFIED';
   const verifyText =
     verifyStatus === 'VERIFIED' ? '已校驗' : verifyStatus === 'SYNCING' ? '同步校對' : '留意';
@@ -38,7 +41,16 @@ export default function CityCard({ city, flashing, pinned, onTogglePin, onSelect
           </button>
           <h3 className="city-name">{city.name}</h3>
           {city.isSix && <span className="tag-six">六都</span>}
-          {city.isComplete && <span className="tag-done">開票完成</span>}
+          {isElected && (
+            <span className="tag-elected" title={call?.reason || '開票完成當選'}>
+              ◎ 確認當選
+            </span>
+          )}
+          {isProjected && (
+            <span className="tag-projected" title={call?.reason || '數學推估當選'}>
+              ✓ 推估當選
+            </span>
+          )}
           {isClose && <span className="tag-close-race">激戰</span>}
         </div>
         <span
@@ -52,6 +64,7 @@ export default function CityCard({ city, flashing, pinned, onTogglePin, onSelect
       <div className="cand-rows">
         {topCandidates.map((c, idx) => {
           const st = getPartyStyle(c.party);
+          const isWinnerRow = idx === 0 && (isElected || isProjected);
           return (
             <div key={c.no} className="cand-row">
               <div className="cand-row-top">
@@ -59,7 +72,7 @@ export default function CityCard({ city, flashing, pinned, onTogglePin, onSelect
                   <span className="cand-no mono">{c.no}</span>
                   <span className="cand-name">
                     {c.name}
-                    {c.elected ? ' ★' : ''}
+                    {isWinnerRow ? (isElected ? ' ◎' : ' ✓') : ''}
                   </span>
                   <span
                     className="party-badge"

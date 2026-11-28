@@ -135,8 +135,80 @@ export function validateAndEnrichCity({ meta, tc, sc, prev }) {
 
   const justCompleted = Boolean(prev && !prev.isComplete && isComplete);
 
+  // Mathematical winner projection & official elected status
+  const remainingStations = Math.max(0, tc.totalStations - tc.reportedStations);
+  const avgVotesPerStation =
+    tc.reportedStations > 0 ? tc.totalCandidateVotes / tc.reportedStations : 0;
+  const estRemainingVotes = Math.round(remainingStations * avgVotesPerStation);
+  // Conservative 1.35x upper bound on remaining valid votes to prevent premature calls
+  const conservativeMaxRemaining = Math.round(estRemainingVotes * 1.35);
+  const runnerUpNeededPct =
+    estRemainingVotes > 0 && leader && runnerUp
+      ? Number(((0.5 + leadMarginVotes / (2 * estRemainingVotes)) * 100).toFixed(1))
+      : null;
+
+  let callStatus = 'COUNTING';
+  let callLabel = '開票中';
+  let callReason = `尚餘 ${remainingStations.toLocaleString()} 個投開票所開票中`;
+
+  if (leader && leader.votes > 0 && (isOfficialElected || isComplete)) {
+    callStatus = 'ELECTED';
+    callLabel = isOfficialElected ? '中選會公告當選' : '開票完成當選';
+    callReason = isOfficialElected
+      ? '中央選舉委員會已標記當選註記'
+      : `全部 ${tc.totalStations.toLocaleString()} 個投開票所已 100% 開出`;
+  } else if (
+    leader &&
+    leader.votes > 0 &&
+    tc.progressPct >= 50 &&
+    leadMarginVotes > conservativeMaxRemaining
+  ) {
+    callStatus = 'PROJECTED';
+    callLabel = '推估當選';
+    callReason = `領先差距 ${leadMarginVotes.toLocaleString()} 票，已超過剩餘 ${remainingStations} 所保守上限（約 ${conservativeMaxRemaining.toLocaleString()} 票）`;
+  } else if (
+    leader &&
+    leader.votes > 0 &&
+    tc.progressPct >= 70 &&
+    runnerUpNeededPct !== null &&
+    runnerUpNeededPct >= 72
+  ) {
+    callStatus = 'LIKELY';
+    callLabel = '領先穩固';
+    callReason = `對手須在剩餘選票取得約 ${Math.min(99.9, runnerUpNeededPct)}% 以上才有機會逆轉`;
+  }
+
+  const electionCall = {
+    status: callStatus, // ELECTED | PROJECTED | LIKELY | COUNTING
+    label: callLabel,
+    winner:
+      (callStatus === 'ELECTED' || callStatus === 'PROJECTED') && leader
+        ? {
+            no: leader.no,
+            name: leader.name,
+            party: leader.party,
+            votes: leader.votes,
+            votePct: leader.votePct,
+          }
+        : null,
+    remainingStations,
+    estRemainingVotes,
+    conservativeMaxRemaining,
+    runnerUpNeededPct: runnerUpNeededPct !== null && runnerUpNeededPct > 100 ? null : runnerUpNeededPct,
+    reason: callReason,
+  };
+
+  const prevCallStatus = prev?.electionCall?.status || 'COUNTING';
+  const justCalledWinner =
+    (callStatus === 'ELECTED' && prevCallStatus !== 'ELECTED') ||
+    (callStatus === 'PROJECTED' && prevCallStatus !== 'PROJECTED' && prevCallStatus !== 'ELECTED');
+
   const checksum = computeChecksum(meta.code, tc);
-  const changed = !prev || prev.checksum !== checksum || prev.cecUpdatedAt !== tc.cecUpdatedAt;
+  const changed =
+    !prev ||
+    prev.checksum !== checksum ||
+    prev.cecUpdatedAt !== tc.cecUpdatedAt ||
+    prevCallStatus !== callStatus;
 
   const snapshot = {
     code: meta.code,
@@ -158,6 +230,7 @@ export function validateAndEnrichCity({ meta, tc, sc, prev }) {
     leadMarginPct,
     isComplete,
     isOfficialElected,
+    electionCall,
     candidates: enrichedCandidates,
     outline: scSummary
       ? {
@@ -185,6 +258,7 @@ export function validateAndEnrichCity({ meta, tc, sc, prev }) {
     changed,
     leadChanged,
     justCompleted,
+    justCalledWinner,
     snapshot,
   };
 }

@@ -581,6 +581,8 @@ export class CecPoller extends EventEmitter {
     let totalStations = 0;
     let totalVotes = 0;
     let completedCities = 0;
+    let electedCount = 0;
+    let projectedCount = 0;
     let verifiedCities = 0;
     let latestCecUpdatedAt = '';
 
@@ -591,6 +593,9 @@ export class CecPoller extends EventEmitter {
       totalStations += c.totalStations || 0;
       totalVotes += c.totalCandidateVotes || 0;
       if (c.isComplete) completedCities++;
+      const callSt = c.electionCall?.status;
+      if (callSt === 'ELECTED') electedCount++;
+      else if (callSt === 'PROJECTED') projectedCount++;
       if (c.verification?.status === 'VERIFIED') verifiedCities++;
       if (c.cecUpdatedAt && c.cecUpdatedAt > latestCecUpdatedAt) {
         latestCecUpdatedAt = c.cecUpdatedAt;
@@ -599,21 +604,36 @@ export class CecPoller extends EventEmitter {
       if (leader && leader.votes > 0) {
         const key = leader.party;
         if (!partySeats[key]) {
-          partySeats[key] = { party: key, leading: 0, completed: 0, sixLeading: 0, cities: [] };
+          partySeats[key] = {
+            party: key,
+            leading: 0,
+            completed: 0,
+            elected: 0,
+            projected: 0,
+            sixLeading: 0,
+            cities: [],
+          };
         }
         partySeats[key].leading++;
         if (c.isComplete || c.isOfficialElected) partySeats[key].completed++;
+        if (callSt === 'ELECTED') partySeats[key].elected++;
+        else if (callSt === 'PROJECTED') partySeats[key].projected++;
         if (c.isSix) partySeats[key].sixLeading++;
         partySeats[key].cities.push(c.name);
       }
     }
 
-    const partySummary = Object.values(partySeats).sort((a, b) => b.leading - a.leading);
+    const partySummary = Object.values(partySeats).sort(
+      (a, b) => b.elected + b.projected - (a.elected + a.projected) || b.leading - a.leading
+    );
 
     return {
       totalCities: CITIES_META.cities.length,
       loadedCities: list.length,
       completedCities,
+      electedCount,
+      projectedCount,
+      calledTotal: electedCount + projectedCount,
       verifiedCities,
       reportedStations,
       totalStations,

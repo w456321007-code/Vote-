@@ -118,6 +118,46 @@ export default function CityDetail({
 
       {/* Hero Summary */}
       <section className="detail-hero">
+        {city.electionCall && leader && leader.votes > 0 && (
+          <div className={`winner-callout ${city.electionCall.status}`}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span
+                  className={
+                    city.electionCall.status === 'ELECTED'
+                      ? 'tag-elected'
+                      : city.electionCall.status === 'PROJECTED'
+                        ? 'tag-projected'
+                        : city.electionCall.status === 'LIKELY'
+                          ? 'tag-likely'
+                          : 'tag-counting'
+                  }
+                >
+                  {city.electionCall.status === 'ELECTED'
+                    ? `◎ ${city.electionCall.label}`
+                    : city.electionCall.status === 'PROJECTED'
+                      ? `✓ ${city.electionCall.label}`
+                      : city.electionCall.label}
+                </span>
+                <strong style={{ fontSize: 15 }}>
+                  {city.electionCall.status === 'ELECTED' || city.electionCall.status === 'PROJECTED'
+                    ? `${leader.no}號 ${leader.name}（${leader.party}）`
+                    : `目前由 ${leader.no}號 ${leader.name}（${leader.party}）領先`}
+                </strong>
+              </div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4 }}>
+                {city.electionCall.reason}（正式當選結果以中央選舉委員會公告為準）
+              </div>
+            </div>
+            {city.electionCall.remainingStations > 0 && (
+              <div className="mono" style={{ fontSize: 12, textAlign: 'right', color: 'var(--text-secondary)' }}>
+                <div>未開所數：{fmtNum(city.electionCall.remainingStations)} 所</div>
+                <div>估計剩餘有效票：約 {fmtNum(city.electionCall.estRemainingVotes)} 票</div>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="detail-hero-head">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -128,14 +168,20 @@ export default function CityDetail({
               {city.isComplete && <span className="tag-done">100% 開票完成</span>}
               <span className={`verify-pill ${verifyStatus}`}>{verifyLabel}</span>
             </div>
-            <p style={{ margin: '6px 0 0', fontSize: 12.5, color: '#64748b' }}>
+            <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--text-muted)' }}>
               中選會更新時間：<strong className="mono">{city.cecUpdatedAt || '—'}</strong> · 資料指紋 SHA-256：
               <code className="mono">{city.checksum}</code>
             </p>
           </div>
           {leader && leader.votes > 0 && (
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 12, color: '#64748b' }}>目前領先</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                {city.electionCall?.status === 'ELECTED'
+                  ? '確認當選人'
+                  : city.electionCall?.status === 'PROJECTED'
+                    ? '推估當選人'
+                    : '目前領先'}
+              </div>
               <div style={{ fontSize: 20, fontWeight: 800, color: getPartyStyle(leader.party).color }}>
                 {leader.no}號 {leader.name}（{leader.party}）
               </div>
