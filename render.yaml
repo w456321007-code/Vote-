@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: taiwan-2026-vote-live
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CITY_POLL_MS
+        value: "5000"
+      - key: DISTRICT_POLL_MS
+        value: "8000"

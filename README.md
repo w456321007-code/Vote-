@@ -15,7 +15,17 @@
   - 使用 Node.js 22 內建 `node:sqlite`（開啟 `WAL` 模式）持久化每筆官方歷史快照，斷網仍可查閱已驗證資料，並自動繪製各縣市即時得票趨勢折線圖。
   - 內建官方 22 縣市 GeoJSON 互動式 SVG 台灣地圖（含連江、金門、澎湖離島插框），以及一鍵匯出官方 CSV / JSON。
 
-## 快速啟動
+## 一鍵部署公開網址（分享給朋友即時看票）
+
+本專案已內建 [Dockerfile](Dockerfile) 與 [render.yaml](render.yaml)（新加坡機房、直連台灣中選會最低延遲、原生支援 HTTPS + WebSocket）：
+
+- **方法 1｜Render 免費一鍵部署（最快約 2 分鐘，手機可直接操作）**  
+  直接點擊 👉 [一鍵部署到 Render](https://render.com/deploy?repo=https://github.com/w456321007-code/Vote-)  
+  使用 GitHub 登入 → 點選 **Apply** → 等待建置完成即可取得公開 `https://taiwan-2026-vote-live.onrender.com` 網址分享給朋友。
+- **方法 2｜Zeabur（繁體中文介面）**  
+  前往 https://zeabur.com 使用 GitHub 登入 → 建立專案 → 選擇 `w456321007-code/Vote-` → 自動依 `Dockerfile` 部署 → 在「網路 (Networking)」產生免費 `.zeabur.app` 公開網域即可分享。
+
+## 本機快速啟動
 
 需求：**Node.js 22+**
 

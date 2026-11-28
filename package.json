@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "2026 台灣 22 縣市長即時開票系統 — 中選會官方資料 ETag 極速同步、數學勾稽校驗、WebSocket 毫秒級推播與 SQLite WAL 歷史追蹤",
   "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "concurrently -k -n SERVER,CLIENT -c cyan,green \"node --no-warnings server/index.js\" \"npm --prefix client run dev\"",
     "server": "node --no-warnings server/index.js",
