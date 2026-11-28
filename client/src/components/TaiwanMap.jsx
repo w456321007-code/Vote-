@@ -34,26 +34,8 @@ function geometryToPath(geometry, bounds, box) {
   return d;
 }
 
-const MAIN_BOUNDS = { minLon: 119.95, maxLon: 122.1, minLat: 21.85, maxLat: 25.35 };
-const MAIN_BOX = { x: 85, y: 14, w: 265, h: 424 };
-
-const INSETS = {
-  '09007': {
-    label: '連江縣 (馬祖)',
-    bounds: { minLon: 119.86, maxLon: 120.52, minLat: 25.92, maxLat: 26.42 },
-    box: { x: 10, y: 16, w: 78, h: 64 },
-  },
-  '09020': {
-    label: '金門縣',
-    bounds: { minLon: 118.18, maxLon: 118.5, minLat: 24.38, maxLat: 24.56 },
-    box: { x: 10, y: 92, w: 78, h: 62 },
-  },
-  '10016': {
-    label: '澎湖縣',
-    bounds: { minLon: 119.3, maxLon: 119.72, minLat: 23.18, maxLat: 23.82 },
-    box: { x: 10, y: 166, w: 78, h: 80 },
-  },
-};
+const UNIFIED_BOUNDS = { minLon: 118.92, maxLon: 122.12, minLat: 21.82, maxLat: 25.38 };
+const UNIFIED_BOX = { x: 8, y: 8, w: 344, h: 432 };
 
 export default function TaiwanMap({ citiesMap, selectedCityCode, onSelectCity }) {
   const [geo, setGeo] = useState(null);
@@ -73,15 +55,7 @@ export default function TaiwanMap({ citiesMap, selectedCityCode, onSelectCity })
     return geo.features.map((f) => {
       const code = f.properties?.COUNTYCODE;
       const name = f.properties?.COUNTYNAME;
-      const inset = INSETS[code];
-      const d = inset
-        ? geometryToPath(f.geometry, inset.bounds, {
-            x: inset.box.x + 5,
-            y: inset.box.y + 16,
-            w: inset.box.w - 10,
-            h: inset.box.h - 20,
-          })
-        : geometryToPath(f.geometry, MAIN_BOUNDS, MAIN_BOX);
+      const d = geometryToPath(f.geometry, UNIFIED_BOUNDS, UNIFIED_BOX);
       return { code, name, d };
     });
   }, [geo]);
@@ -98,22 +72,9 @@ export default function TaiwanMap({ citiesMap, selectedCityCode, onSelectCity })
 
       <div className="map-svg-wrap">
         <svg viewBox="0 0 360 452" className="taiwan-svg" role="img" aria-label="台灣縣市開票地圖">
-          {/* Offshore island inset frames */}
-          {Object.entries(INSETS).map(([code, cfg]) => (
-            <g key={code}>
-              <rect
-                x={cfg.box.x}
-                y={cfg.box.y}
-                width={cfg.box.w}
-                height={cfg.box.h}
-                rx="6"
-                className="inset-box"
-              />
-              <text x={cfg.box.x + 6} y={cfg.box.y + 13} className="inset-label">
-                {cfg.label}
-              </text>
-            </g>
-          ))}
+          <text x="64" y="28" className="inset-label">連江縣</text>
+          <text x="20" y="168" className="inset-label">金門縣</text>
+          <text x="20" y="255" className="inset-label">澎湖縣</text>
 
           {/* All 22 counties */}
           {shapes.map((s) => {
