@@ -1,17 +1,38 @@
 import React, { useEffect, useState } from 'react';
 import { fmtNum, fmtPct, fmtTimeOnly } from '../utils/format';
+import { isStaticMode } from '../utils/apiBase';
 
 export default function AuditPanel({ telemetry, cities, events, onSelectCity, onForceSync, syncing }) {
+  const staticMode = isStaticMode();
   const [auditEvents, setAuditEvents] = useState(events || []);
 
   useEffect(() => {
+    if (staticMode) {
+      setAuditEvents(events || []);
+      return;
+    }
     fetch('/api/audit')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.events) setAuditEvents(data.events);
       })
       .catch(() => {});
-  }, [telemetry?.cycleCount]);
+  }, [staticMode, events, telemetry?.cycleCount]);
+
+  function downloadClientCsv() {
+    const header = ['縣市代碼', '縣市名稱', '中選會時間', '已開投票所', '總投票所', '候選人號次', '候選人姓名', '政黨', '得票數', '得票率%', 'SHA256'];
+    const rows = [header.join(',')];
+    for (const c of cities) {
+      for (const cand of c.candidates) {
+        rows.push([c.code, `"${c.name}"`, `"${c.cecUpdatedAt || ''}"`, c.reportedStations, c.totalStations, cand.no, `"${cand.name}"`, `"${cand.partyFull || cand.party}"`, cand.votes, cand.votePct, c.checksum].join(','));
+      }
+    }
+    const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'taiwan-2026-tally.csv';
+    a.click();
+  }
 
   const totalRequests = (telemetry?.http200 || 0) + (telemetry?.http304 || 0);
   const cacheHitPct = totalRequests > 0 ? ((telemetry?.http304 || 0) / totalRequests) * 100 : 0;
@@ -29,14 +50,22 @@ export default function AuditPanel({ telemetry, cities, events, onSelectCity, on
           </div>
           <div className="audit-actions">
             <button type="button" className="btn-outline" onClick={onForceSync} disabled={syncing}>
-              {syncing ? '強制重抓中…' : '強制全量重抓 (Bypass ETag)'}
+              {syncing ? '強制重抓中…' : staticMode ? '重新整理快照' : '強制全量重抓 (Bypass ETag)'}
             </button>
-            <a href="/api/export/csv" className="btn-outline" download>
-              匯出官方 CSV
-            </a>
-            <a href="/api/export/json" className="btn-outline" download>
-              匯出 JSON 快照
-            </a>
+            {staticMode ? (
+              <button type="button" className="btn-outline" onClick={downloadClientCsv}>
+                匯出官方 CSV
+              </button>
+            ) : (
+              <>
+                <a href="/api/export/csv" className="btn-outline" download>
+                  匯出官方 CSV
+                </a>
+                <a href="/api/export/json" className="btn-outline" download>
+                  匯出 JSON 快照
+                </a>
+              </>
+            )}
           </div>
         </div>
 

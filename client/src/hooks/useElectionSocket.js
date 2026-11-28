@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isStaticMode } from '../utils/apiBase';
 
 function getWsUrl() {
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -6,6 +7,7 @@ function getWsUrl() {
 }
 
 export function useElectionSocket(selectedCityCode, onBreakingEvent) {
+  const staticMode = isStaticMode();
   const [connected, setConnected] = useState(false);
   const [latencyMs, setLatencyMs] = useState(null);
   const [electionTitle, setElectionTitle] = useState('115年直轄市長及縣市長選舉');
@@ -50,28 +52,58 @@ export function useElectionSocket(selectedCityCode, onBreakingEvent) {
   }, []);
 
   const hydrateFromHttp = useCallback(() => {
-    fetch('/api/snapshot')
+    const t0 = performance.now();
+    const url = staticMode ? `./data/snapshot.json?t=${Date.now()}` : '/api/snapshot';
+    return fetch(url)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return;
+        if (staticMode) {
+          setConnected(true);
+          setLatencyMs(Math.max(1, Math.round(performance.now() - t0)));
+        }
         if (data.election) setElectionTitle(data.election);
         if (data.summary) setSummary(data.summary);
         if (data.referendum) setReferendum(data.referendum);
         if (data.telemetry) setTelemetry(data.telemetry);
         if (Array.isArray(data.events)) setEvents(data.events);
         if (Array.isArray(data.cities)) {
-          setCitiesMap(new Map(data.cities.map((c) => [c.code, c])));
+          setCitiesMap((prev) => {
+            const changed = [];
+            for (const c of data.cities) {
+              const old = prev.get(c.code);
+              if (old && old.checksum !== c.checksum) changed.push(c.code);
+            }
+            if (changed.length > 0) markFlashed(changed);
+            return new Map(data.cities.map((c) => [c.code, c]));
+          });
         }
         if (data.serverTime) setLastPushAt(data.serverTime);
       })
       .catch(() => {});
-  }, []);
+  }, [staticMode, markFlashed]);
 
   useEffect(() => {
     hydrateFromHttp();
   }, [hydrateFromHttp]);
 
   useEffect(() => {
+    if (staticMode) {
+      const timer = setInterval(() => {
+        hydrateFromHttp();
+      }, 20000);
+      function handleStaticWake() {
+        if (document.visibilityState !== 'hidden') hydrateFromHttp();
+      }
+      document.addEventListener('visibilitychange', handleStaticWake);
+      window.addEventListener('online', handleStaticWake);
+      return () => {
+        clearInterval(timer);
+        document.removeEventListener('visibilitychange', handleStaticWake);
+        window.removeEventListener('online', handleStaticWake);
+      };
+    }
+
     let alive = true;
     let reconnectTimer = null;
     let pingTimer = null;
@@ -202,7 +234,6 @@ export function useElectionSocket(selectedCityCode, onBreakingEvent) {
       }
     };
 
-    // Instant mobile wake-up sync when unlocking phone or returning from LINE
     function handleWake() {
       if (document.visibilityState === 'hidden') return;
       hydrateFromHttp();
@@ -222,21 +253,29 @@ export function useElectionSocket(selectedCityCode, onBreakingEvent) {
       if (wsRef.current) wsRef.current.close();
       for (const t of flashTimersRef.current.values()) clearTimeout(t);
     };
-  }, [markFlashed, hydrateFromHttp]);
+  }, [staticMode, markFlashed, hydrateFromHttp]);
 
   useEffect(() => {
+    if (staticMode) return;
     const ws = wsRef.current;
     if (ws && ws.readyState === 1) {
       ws.send(JSON.stringify({ type: 'watch_city', cityCode: selectedCityCode || null }));
     }
-  }, [selectedCityCode]);
+  }, [staticMode, selectedCityCode]);
 
-  const forceSync = useCallback(async (cityCode = null) => {
-    const q = cityCode ? `?city=${encodeURIComponent(cityCode)}` : '';
-    const res = await fetch(`/api/sync${q}`, { method: 'POST' });
-    hydrateFromHttp();
-    return res.json();
-  }, [hydrateFromHttp]);
+  const forceSync = useCallback(
+    async (cityCode = null) => {
+      if (staticMode) {
+        await hydrateFromHttp();
+        return { ok: true };
+      }
+      const q = cityCode ? `?city=${encodeURIComponent(cityCode)}` : '';
+      const res = await fetch(`/api/sync${q}`, { method: 'POST' });
+      hydrateFromHttp();
+      return res.json();
+    },
+    [staticMode, hydrateFromHttp]
+  );
 
   const cities = Array.from(citiesMap.values()).sort((a, b) => a.order - b.order);
 

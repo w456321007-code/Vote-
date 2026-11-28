@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { fmtNum, fmtPct, getPartyStyle } from '../utils/format';
+import { isStaticMode } from '../utils/apiBase';
 
 // Projection helper: maps lon/lat into a target SVG bounding box cleanly
 function projectPoint(lon, lat, bounds, box) {
@@ -42,7 +43,8 @@ export default function TaiwanMap({ citiesMap, selectedCityCode, onSelectCity })
   const [hoveredCode, setHoveredCode] = useState(null);
 
   useEffect(() => {
-    fetch('/api/map')
+    const url = isStaticMode() ? './data/map.json' : '/api/map';
+    fetch(url)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data) setGeo(data);

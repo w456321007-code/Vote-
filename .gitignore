@@ -1,6 +1,7 @@
 node_modules/
 client/node_modules/
 client/dist/
+client/public/data/
 /data/
 *.db
 *.db-wal

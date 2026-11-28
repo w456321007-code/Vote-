@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { fmtNum, fmtPct, getPartyStyle } from '../utils/format';
+import { isStaticMode } from '../utils/apiBase';
 import TrendChart from './TrendChart';
 import DistrictTable from './DistrictTable';
 
@@ -22,7 +23,11 @@ export default function CityDetail({
     let alive = true;
     setLoadingDistricts(true);
 
-    fetch(`/api/city/${city.code}/detail`)
+    const url = isStaticMode()
+      ? `./data/detail/${city.code}.json?t=${Date.now()}`
+      : `/api/city/${city.code}/detail`;
+
+    fetch(url)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!alive || !data) return;
