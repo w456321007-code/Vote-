@@ -79,6 +79,14 @@ export default function TopBar({
           </button>
           <button
             type="button"
+            id="nav-council"
+            className={`nav-tab ${activeTab === 'council' ? 'active' : ''}`}
+            onClick={() => onSelectTab('council')}
+          >
+            市議員
+          </button>
+          <button
+            type="button"
             id="nav-battleground"
             className={`nav-tab ${activeTab === 'battleground' ? 'active' : ''}`}
             onClick={() => onSelectTab('battleground')}

@@ -8,16 +8,18 @@ import TaiwanMap from './components/TaiwanMap';
 import CityCard from './components/CityCard';
 import CityDetail from './components/CityDetail';
 import WinnersPanel from './components/WinnersPanel';
+import CouncilPanel from './components/CouncilPanel';
 import ReferendumPanel from './components/ReferendumPanel';
 import AuditPanel from './components/AuditPanel';
 
 function readUrlState() {
   const params = new URLSearchParams(window.location.search);
   const city = params.get('city') || null;
+  const councilCity = params.get('councilCity') || '63000';
   const tabParam = params.get('tab');
-  const validTabs = ['overview', 'winners', 'battleground', 'map', 'referendum', 'audit'];
+  const validTabs = ['overview', 'winners', 'council', 'battleground', 'map', 'referendum', 'audit'];
   const tab = validTabs.includes(tabParam) ? tabParam : 'overview';
-  return { city, tab };
+  return { city, councilCity, tab };
 }
 
 function readStoredPins() {
@@ -44,6 +46,7 @@ export default function App() {
   const initialUrl = useMemo(() => readUrlState(), []);
   const [activeTab, setActiveTab] = useState(initialUrl.tab);
   const [selectedCityCode, setSelectedCityCode] = useState(initialUrl.city);
+  const [councilCityCode, setCouncilCityCode] = useState(initialUrl.councilCity);
   const [regionFilter, setRegionFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('default');
@@ -82,18 +85,22 @@ export default function App() {
     function onPop() {
       const next = readUrlState();
       setSelectedCityCode(next.city);
+      setCouncilCityCode(next.councilCity);
       setActiveTab(next.tab);
     }
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const pushUrl = useCallback((cityCode, tab) => {
+  const pushUrl = useCallback((cityCode, tab, cCity = null) => {
     const params = new URLSearchParams();
     if (cityCode) {
       params.set('city', cityCode);
     } else if (tab && tab !== 'overview') {
       params.set('tab', tab);
+      if (tab === 'council' && cCity) {
+        params.set('councilCity', cCity);
+      }
     }
     const qs = params.toString();
     const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
@@ -308,6 +315,15 @@ export default function App() {
           />
         ) : activeTab === 'winners' ? (
           <WinnersPanel cities={cities} summary={summary} onSelectCity={handleSelectCity} />
+        ) : activeTab === 'council' ? (
+          <CouncilPanel
+            allCities={cities}
+            initialCityCode={councilCityCode}
+            onCityCodeChange={(code) => {
+              setCouncilCityCode(code);
+              pushUrl(null, 'council', code);
+            }}
+          />
         ) : activeTab === 'referendum' ? (
           <ReferendumPanel referendum={referendum} />
         ) : activeTab === 'audit' ? (

@@ -6,6 +6,7 @@ import express from 'express';
 import compression from 'compression';
 import { WebSocketServer } from 'ws';
 import { CecPoller, CITIES_META } from './cecPoller.js';
+import { CouncilPoller } from './councilPoller.js';
 import { getCityHistory, getDistrictsByCity, getRecentEvents } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -27,6 +28,7 @@ app.use((req, res, next) => {
 });
 
 const poller = new CecPoller();
+const councilPoller = new CouncilPoller();
 
 // ---------- REST API ----------
 
@@ -64,6 +66,16 @@ app.get('/api/referendum', async (req, res) => {
     referendum: poller.referendum,
     serverTime: new Date().toISOString(),
   });
+});
+
+app.get('/api/council/:cityCode', async (req, res) => {
+  const { cityCode } = req.params;
+  const force = req.query.force === '1' || req.query.force === 'true';
+  const data = await councilPoller.getCityCouncil(cityCode, { force });
+  if (!data) {
+    return res.status(404).json({ error: 'City not found' });
+  }
+  res.json(data);
 });
 
 app.get('/api/city/:code/detail', async (req, res) => {

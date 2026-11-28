@@ -1378,6 +1378,21 @@ select {
   background: var(--row-hover);
 }
 
+.council-in-seat-row {
+  background: rgba(46, 125, 79, 0.045);
+}
+
+.cutoff-divider-row td {
+  text-align: center;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ghibli-vermilion);
+  background: rgba(194, 67, 45, 0.08);
+  border-top: 2px dashed var(--ghibli-vermilion);
+  border-bottom: 2px dashed var(--ghibli-vermilion);
+}
+
 .split-bar {
   display: flex;
   height: 8px;
