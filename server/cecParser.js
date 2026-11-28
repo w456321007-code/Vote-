@@ -191,3 +191,125 @@ export function parseOutlineTable(html) {
     byDistrict,
   };
 }
+
+/**
+ * Parse CEC Referendum HTML fragment (115年全國性公民投票 第22案)
+ * Dynamically inspects <thead> columns for 同意/不同意/有效票/無效票/投票數/投票權人數/投票率%
+ */
+export function parseReferendumTable(html) {
+  const stationsMatch = html.match(/已送投票所數\/總投票所數:\s*([\d,]+)\s*\/\s*([\d,]+)/);
+  const reportedStations = stationsMatch ? parseIntSafe(stationsMatch[1]) : 0;
+  const totalStations = stationsMatch ? parseIntSafe(stationsMatch[2]) : 0;
+
+  const updatedMatch = html.match(/資料更新時間:(?:&nbsp;|\s)*([^<]+)/);
+  const cecUpdatedAt = updatedMatch ? stripTags(updatedMatch[1]) : '';
+
+  const theadMatch = html.match(/<thead>([\s\S]*?)<\/thead>/i);
+  const idxMap = {
+    area: 0,
+    agree: -1,
+    disagree: -1,
+    valid: -1,
+    invalid: -1,
+    ballots: -1,
+    eligible: -1,
+    turnout: -1,
+    agreePctValid: -1,
+    disagreePctValid: -1,
+    agreePctEligible: -1,
+  };
+
+  if (theadMatch) {
+    const ths = [...theadMatch[1].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi)].map((m) =>
+      stripTags(m[1])
+    );
+    ths.forEach((label, i) => {
+      if (label.includes('行政區') || label.includes('縣市')) idxMap.area = i;
+      else if (label.includes('不同意') && label.includes('率')) idxMap.disagreePctValid = i;
+      else if (label.includes('不同意')) idxMap.disagree = i;
+      else if (label.includes('同意') && label.includes('投票權人')) idxMap.agreePctEligible = i;
+      else if (label.includes('同意') && label.includes('率')) idxMap.agreePctValid = i;
+      else if (label.includes('同意')) idxMap.agree = i;
+      else if (label.includes('有效')) idxMap.valid = i;
+      else if (label.includes('無效')) idxMap.invalid = i;
+      else if (label.includes('投票權人')) idxMap.eligible = i;
+      else if (label.includes('投票率')) idxMap.turnout = i;
+      else if (label.includes('投票數')) idxMap.ballots = i;
+    });
+  }
+
+  const tbodyMatch = html.match(/<tbody>([\s\S]*?)<\/tbody>/i);
+  let national = null;
+  const byCity = [];
+
+  if (tbodyMatch) {
+    const trMatches = tbodyMatch[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi);
+    for (const trMatch of trMatches) {
+      const tds = [...trMatch[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) =>
+        stripTags(m[1])
+      );
+      if (tds.length < 3) continue;
+
+      const areaName = tds[idxMap.area] || '';
+      const agree = idxMap.agree >= 0 ? parseIntSafe(tds[idxMap.agree]) : 0;
+      const disagree = idxMap.disagree >= 0 ? parseIntSafe(tds[idxMap.disagree]) : 0;
+      const validVotes = idxMap.valid >= 0 ? parseIntSafe(tds[idxMap.valid]) : agree + disagree;
+      const invalidVotes = idxMap.invalid >= 0 ? parseIntSafe(tds[idxMap.invalid]) : 0;
+      const totalBallots =
+        idxMap.ballots >= 0 ? parseIntSafe(tds[idxMap.ballots]) : validVotes + invalidVotes;
+      const eligibleVoters = idxMap.eligible >= 0 ? parseIntSafe(tds[idxMap.eligible]) : 0;
+      const turnoutPct =
+        idxMap.turnout >= 0
+          ? parseFloatSafe(tds[idxMap.turnout])
+          : eligibleVoters > 0
+            ? Number(((totalBallots / eligibleVoters) * 100).toFixed(2))
+            : 0;
+      const agreePct =
+        idxMap.agreePctValid >= 0
+          ? parseFloatSafe(tds[idxMap.agreePctValid])
+          : validVotes > 0
+            ? Number(((agree / validVotes) * 100).toFixed(2))
+            : 0;
+      const disagreePct =
+        idxMap.disagreePctValid >= 0
+          ? parseFloatSafe(tds[idxMap.disagreePctValid])
+          : validVotes > 0
+            ? Number(((disagree / validVotes) * 100).toFixed(2))
+            : 0;
+
+      const row = {
+        areaName,
+        agree,
+        disagree,
+        agreePct,
+        disagreePct,
+        validVotes,
+        invalidVotes,
+        totalBallots,
+        eligibleVoters,
+        turnoutPct,
+      };
+
+      if (areaName === '總計' || areaName === '全國' || areaName === '合計' || tds.length <= 6 && !national) {
+        if (!national || areaName === '總計' || areaName === '全國') {
+          national = row;
+        } else {
+          byCity.push(row);
+        }
+      } else {
+        byCity.push(row);
+      }
+    }
+  }
+
+  return {
+    reportedStations,
+    totalStations,
+    progressPct:
+      totalStations > 0 ? Number(((reportedStations / totalStations) * 100).toFixed(2)) : 0,
+    cecUpdatedAt,
+    national,
+    byCity,
+  };
+}
+

@@ -57,7 +57,36 @@ db.exec(`
     created_at TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_events_log_id ON events_log(id DESC);
+
+  CREATE TABLE IF NOT EXISTS kv_cache (
+    key TEXT PRIMARY KEY,
+    value_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
 `);
+
+const stmtUpsertKv = db.prepare(`
+  INSERT INTO kv_cache (key, value_json, updated_at)
+  VALUES (?, ?, ?)
+  ON CONFLICT(key) DO UPDATE SET
+    value_json = excluded.value_json,
+    updated_at = excluded.updated_at
+`);
+const stmtLoadKv = db.prepare(`SELECT value_json FROM kv_cache WHERE key = ?`);
+
+export function saveKv(key, value) {
+  stmtUpsertKv.run(key, JSON.stringify(value), new Date().toISOString());
+}
+
+export function loadKv(key) {
+  const row = stmtLoadKv.get(key);
+  if (!row) return null;
+  try {
+    return JSON.parse(row.value_json);
+  } catch {
+    return null;
+  }
+}
 
 const stmtUpsertCity = db.prepare(`
   INSERT INTO cities_latest (city_code, checksum, cec_updated_at, reported_stations, total_stations, snapshot_json, updated_at)

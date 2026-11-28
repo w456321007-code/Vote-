@@ -5,12 +5,13 @@ function getWsUrl() {
   return `${proto}//${window.location.host}/ws`;
 }
 
-export function useElectionSocket(selectedCityCode) {
+export function useElectionSocket(selectedCityCode, onBreakingEvent) {
   const [connected, setConnected] = useState(false);
   const [latencyMs, setLatencyMs] = useState(null);
   const [electionTitle, setElectionTitle] = useState('115年直轄市長及縣市長選舉');
   const [summary, setSummary] = useState(null);
   const [citiesMap, setCitiesMap] = useState(() => new Map());
+  const [referendum, setReferendum] = useState(null);
   const [events, setEvents] = useState([]);
   const [telemetry, setTelemetry] = useState(null);
   const [recentUpdatedCodes, setRecentUpdatedCodes] = useState(() => new Set());
@@ -18,9 +19,12 @@ export function useElectionSocket(selectedCityCode) {
   const [lastPushAt, setLastPushAt] = useState(null);
 
   const wsRef = useRef(null);
+  const reconnectNowRef = useRef(null);
   const flashTimersRef = useRef(new Map());
   const selectedRef = useRef(selectedCityCode);
   selectedRef.current = selectedCityCode;
+  const breakingCbRef = useRef(onBreakingEvent);
+  breakingCbRef.current = onBreakingEvent;
 
   const markFlashed = useCallback((codes) => {
     if (!codes.length) return;
@@ -45,22 +49,27 @@ export function useElectionSocket(selectedCityCode) {
     });
   }, []);
 
-  // Fallback HTTP hydration in case WS takes a moment
-  useEffect(() => {
+  const hydrateFromHttp = useCallback(() => {
     fetch('/api/snapshot')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return;
         if (data.election) setElectionTitle(data.election);
         if (data.summary) setSummary(data.summary);
+        if (data.referendum) setReferendum(data.referendum);
         if (data.telemetry) setTelemetry(data.telemetry);
         if (Array.isArray(data.events)) setEvents(data.events);
         if (Array.isArray(data.cities)) {
           setCitiesMap(new Map(data.cities.map((c) => [c.code, c])));
         }
+        if (data.serverTime) setLastPushAt(data.serverTime);
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    hydrateFromHttp();
+  }, [hydrateFromHttp]);
 
   useEffect(() => {
     let alive = true;
@@ -70,6 +79,10 @@ export function useElectionSocket(selectedCityCode) {
 
     function connect() {
       if (!alive) return;
+      if (wsRef.current && (wsRef.current.readyState === 0 || wsRef.current.readyState === 1)) {
+        return;
+      }
+
       const ws = new WebSocket(getWsUrl());
       wsRef.current = ws;
 
@@ -81,6 +94,7 @@ export function useElectionSocket(selectedCityCode) {
         if (selectedRef.current) {
           ws.send(JSON.stringify({ type: 'watch_city', cityCode: selectedRef.current }));
         }
+        if (pingTimer) clearInterval(pingTimer);
         pingTimer = setInterval(() => {
           if (ws.readyState === 1) {
             ws.send(JSON.stringify({ type: 'ping', t: Date.now() }));
@@ -105,6 +119,7 @@ export function useElectionSocket(selectedCityCode) {
         if (msg.type === 'init') {
           if (msg.election) setElectionTitle(msg.election);
           if (msg.summary) setSummary(msg.summary);
+          if (msg.referendum) setReferendum(msg.referendum);
           if (msg.telemetry) setTelemetry(msg.telemetry);
           if (Array.isArray(msg.events)) setEvents(msg.events);
           if (Array.isArray(msg.cities)) {
@@ -133,7 +148,19 @@ export function useElectionSocket(selectedCityCode) {
           if (msg.telemetry) setTelemetry(msg.telemetry);
           if (Array.isArray(msg.events) && msg.events.length > 0) {
             setEvents((prev) => [...msg.events.reverse(), ...prev].slice(0, 60));
+            const breaking = msg.events.find(
+              (e) => e.eventType === 'LEAD_CHANGE' || e.eventType === 'COMPLETED'
+            );
+            if (breaking && breakingCbRef.current) {
+              breakingCbRef.current(breaking);
+            }
           }
+          setLastPushAt(msg.serverTime || new Date().toISOString());
+          return;
+        }
+
+        if (msg.type === 'referendum_update' && msg.referendum) {
+          setReferendum(msg.referendum);
           setLastPushAt(msg.serverTime || new Date().toISOString());
           return;
         }
@@ -164,18 +191,39 @@ export function useElectionSocket(selectedCityCode) {
       };
     }
 
+    reconnectNowRef.current = () => {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      attempt = 0;
+      const cur = wsRef.current;
+      if (!cur || cur.readyState > 1) {
+        connect();
+      } else if (cur.readyState === 1) {
+        cur.send(JSON.stringify({ type: 'ping', t: Date.now() }));
+      }
+    };
+
+    // Instant mobile wake-up sync when unlocking phone or returning from LINE
+    function handleWake() {
+      if (document.visibilityState === 'hidden') return;
+      hydrateFromHttp();
+      if (reconnectNowRef.current) reconnectNowRef.current();
+    }
+
     connect();
+    document.addEventListener('visibilitychange', handleWake);
+    window.addEventListener('online', handleWake);
 
     return () => {
       alive = false;
+      document.removeEventListener('visibilitychange', handleWake);
+      window.removeEventListener('online', handleWake);
       if (reconnectTimer) clearTimeout(reconnectTimer);
       if (pingTimer) clearInterval(pingTimer);
       if (wsRef.current) wsRef.current.close();
       for (const t of flashTimersRef.current.values()) clearTimeout(t);
     };
-  }, [markFlashed]);
+  }, [markFlashed, hydrateFromHttp]);
 
-  // Subscribe/unsubscribe watched city for live district updates
   useEffect(() => {
     const ws = wsRef.current;
     if (ws && ws.readyState === 1) {
@@ -186,8 +234,9 @@ export function useElectionSocket(selectedCityCode) {
   const forceSync = useCallback(async (cityCode = null) => {
     const q = cityCode ? `?city=${encodeURIComponent(cityCode)}` : '';
     const res = await fetch(`/api/sync${q}`, { method: 'POST' });
+    hydrateFromHttp();
     return res.json();
-  }, []);
+  }, [hydrateFromHttp]);
 
   const cities = Array.from(citiesMap.values()).sort((a, b) => a.order - b.order);
 
@@ -198,6 +247,7 @@ export function useElectionSocket(selectedCityCode) {
     summary,
     cities,
     citiesMap,
+    referendum,
     events,
     telemetry,
     recentUpdatedCodes,

@@ -52,8 +52,16 @@ app.get('/api/snapshot', (req, res) => {
     source: CITIES_META.source,
     summary: poller.computeNationalSummary(),
     cities: poller.getOrderedCities(),
+    referendum: poller.referendum,
     events: getRecentEvents(30),
     telemetry: poller.telemetry,
+    serverTime: new Date().toISOString(),
+  });
+});
+
+app.get('/api/referendum', async (req, res) => {
+  res.json({
+    referendum: poller.referendum,
     serverTime: new Date().toISOString(),
   });
 });
@@ -69,7 +77,6 @@ app.get('/api/city/:code/detail', async (req, res) => {
   if (districts.length === 0) {
     districts = await poller.pollCityDistricts(code, { force: true });
   } else {
-    // Refresh in background without blocking response
     poller.pollCityDistricts(code).catch(() => {});
   }
 
@@ -108,7 +115,10 @@ app.get('/api/audit', (req, res) => {
 
 app.post('/api/sync', async (req, res) => {
   const cityCode = req.query.city || req.body?.cityCode || null;
-  const result = await poller.pollAllCities({ force: true });
+  const [result] = await Promise.all([
+    poller.pollAllCities({ force: true }),
+    poller.pollReferendum({ force: true }),
+  ]);
   if (cityCode) {
     await poller.pollCityDistricts(String(cityCode), { force: true });
   }
@@ -165,7 +175,6 @@ app.get('/api/export/:format', (req, res) => {
     }
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="taiwan-2026-tally-${stamp}.csv"`);
-    // UTF-8 BOM for clean Excel Chinese display
     return res.send('\uFEFF' + rows.join('\n'));
   }
 
@@ -179,6 +188,7 @@ app.get('/api/export/:format', (req, res) => {
         source: CITIES_META.source,
         summary: poller.computeNationalSummary(),
         cities,
+        referendum: poller.referendum,
       },
       null,
       2
@@ -186,7 +196,6 @@ app.get('/api/export/:format', (req, res) => {
   );
 });
 
-// Serve built client static files when available
 const distDir = path.resolve(__dirname, '..', 'client', 'dist');
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
@@ -195,8 +204,6 @@ if (fs.existsSync(distDir)) {
     res.sendFile(path.join(distDir, 'index.html'));
   });
 }
-
-// ---------- HTTP + WebSocket Server ----------
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
@@ -213,7 +220,6 @@ function broadcast(payload, filterFn = null) {
 wss.on('connection', (ws) => {
   ws.watchedCity = null;
 
-  // Send immediate full hydrated snapshot
   ws.send(
     JSON.stringify({
       type: 'init',
@@ -222,6 +228,7 @@ wss.on('connection', (ws) => {
       source: CITIES_META.source,
       summary: poller.computeNationalSummary(),
       cities: poller.getOrderedCities(),
+      referendum: poller.referendum,
       events: getRecentEvents(30),
       telemetry: poller.telemetry,
       serverTime: new Date().toISOString(),
@@ -256,7 +263,6 @@ wss.on('connection', (ws) => {
   });
 });
 
-// Wire poller events directly into WebSocket fan-out (<5ms latency)
 poller.on('city_updates', ({ cities, summary, events, telemetry }) => {
   broadcast({
     type: 'city_updates',
@@ -264,6 +270,14 @@ poller.on('city_updates', ({ cities, summary, events, telemetry }) => {
     summary,
     events,
     telemetry,
+    serverTime: new Date().toISOString(),
+  });
+});
+
+poller.on('referendum_update', ({ referendum }) => {
+  broadcast({
+    type: 'referendum_update',
+    referendum,
     serverTime: new Date().toISOString(),
   });
 });

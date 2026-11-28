@@ -7,12 +7,15 @@ export default function CityDetail({
   city,
   allCities,
   districts,
+  pinned,
+  onTogglePin,
   onDistrictsLoaded,
   onBack,
   onSelectCity,
 }) {
   const [history, setHistory] = useState([]);
   const [loadingDistricts, setLoadingDistricts] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!city?.code) return;
@@ -40,6 +43,30 @@ export default function CityDetail({
 
   if (!city) return null;
 
+  async function handleShare() {
+    const shareUrl = `${window.location.origin}${window.location.pathname}?city=${city.code}`;
+    const leader = city.candidates?.[0];
+    const shareText = leader
+      ? `${city.name}${city.kind}即時開票（${fmtPct(city.progressPct, 1)}）：${leader.name} ${fmtNum(leader.votes)} 票領先`
+      : `${city.name}${city.kind}即時開票戰況`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${city.name}即時開票`, text: shareText, url: shareUrl });
+        return;
+      } catch {
+        // user cancelled or unsupported -> fall back to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('請複製此縣市專屬即時連結：', shareUrl);
+    }
+  }
+
   const leader = city.candidates[0];
   const verifyStatus = city.verification?.status || 'VERIFIED';
   const verifyLabel =
@@ -53,16 +80,25 @@ export default function CityDetail({
     <div>
       <div className="detail-topbar">
         <button type="button" id="back-to-overview-btn" className="back-btn" onClick={onBack}>
-          ← 返回全台 22 縣市總覽
+          ← 返回總覽
         </button>
 
         <div className="city-switcher">
-          <label htmlFor="quick-city-select" style={{ fontSize: 12.5, color: '#64748b' }}>
-            快速切換縣市：
-          </label>
+          <button
+            type="button"
+            id="detail-pin-btn"
+            className="back-btn"
+            onClick={() => onTogglePin(city.code)}
+          >
+            {pinned ? '★ 已釘選關注' : '☆ 釘選關注'}
+          </button>
+          <button type="button" id="share-city-btn" className="back-btn" onClick={handleShare}>
+            {copied ? '已複製連結 ✓' : '分享此縣市連結'}
+          </button>
           <select
             id="quick-city-select"
             className="sort-select"
+            aria-label="快速切換縣市"
             value={city.code}
             onChange={(e) => onSelectCity(e.target.value)}
           >

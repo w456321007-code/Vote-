@@ -2,30 +2,42 @@ import EventEmitter from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseCandidateTable, parseOutlineTable } from './cecParser.js';
+import { parseCandidateTable, parseOutlineTable, parseReferendumTable } from './cecParser.js';
 import { validateAndEnrichCity } from './validator.js';
 import {
   addEvent,
   getDistrictsByCity,
   loadAllCitiesLatest,
+  loadKv,
   saveCitySnapshot,
   saveDistrictSnapshot,
+  saveKv,
 } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CEC_BASE = 'https://vote.cec.gov.tw/2026-local/zh-TW';
-const CITY_POLL_INTERVAL_MS = Number(process.env.CITY_POLL_MS || 5000);
+const CEC_REF_BASE = 'https://vote.cec.gov.tw/2026-ref';
+const CITY_POLL_INTERVAL_MS = Number(process.env.CITY_POLL_MS || 6000);
+const COMPLETED_CITY_RECHECK_MS = 60000; // Adaptive slowdown once 100% & verified
 const DISTRICT_POLL_INTERVAL_MS = Number(process.env.DISTRICT_POLL_MS || 8000);
+const REF_POLL_INTERVAL_MS = Number(process.env.REF_POLL_MS || 12000);
 const FETCH_TIMEOUT_MS = 6500;
-const MAX_CONCURRENCY = 16;
+const MAX_CONCURRENCY = 8;
+
+const REFERENDUM_META = {
+  caseNo: 22,
+  title: '第 22 案 全國性公民投票',
+  shortTitle: '使用核電振興經濟、廢除非核家園能源政策',
+  question: '你是否支持政府使用「核電」振興經濟，以廢除「非核家園」的能源政策？',
+  officialEligibleVoters: 20003835,
+  passThresholdVotes: 5000959, // 20,003,835 / 4 = 5,000,958.75 -> 5,000,959
+  sourceUrl: 'https://vote.cec.gov.tw/2026-ref/zh-TW/indexM.html',
+};
 
 const metaPath = path.join(__dirname, 'data', 'cities-meta.json');
 export const CITIES_META = JSON.parse(fs.readFileSync(metaPath, 'utf-8'));
 const CITY_BY_CODE = new Map(CITIES_META.cities.map((c) => [c.code, c]));
 
-/**
- * Lightweight concurrency pool with zero external dependencies
- */
 async function mapPool(items, concurrency, worker) {
   const results = new Array(items.length);
   let cursor = 0;
@@ -45,13 +57,36 @@ async function mapPool(items, concurrency, worker) {
 export class CecPoller extends EventEmitter {
   constructor() {
     super();
-    this.cities = loadAllCitiesLatest(); // code -> latest verified city snapshot
-    this.scDistrictCache = new Map(); // cityCode -> { [districtName]: scRow }
-    this.districtsCache = new Map(); // cityCode -> array of district snapshots
-    this.etags = new Map(); // url -> { etag, lastModified }
-    this.watchedCities = new Map(); // cityCode -> watcherCount
+    this.cities = loadAllCitiesLatest();
+    this.scDistrictCache = new Map();
+    this.districtsCache = new Map();
+    this.etags = new Map();
+    this.lastCityPollAt = new Map();
+    this.watchedCities = new Map();
+    this.referendum = loadKv('referendum_22') || {
+      ...REFERENDUM_META,
+      status: 'WAITING',
+      reportedStations: 0,
+      totalStations: 18248,
+      progressPct: 0,
+      agree: 0,
+      disagree: 0,
+      agreePct: 0,
+      disagreePct: 0,
+      agreePctOfEligible: 0,
+      thresholdProgressPct: 0,
+      passedThreshold: false,
+      validVotes: 0,
+      invalidVotes: 0,
+      totalBallots: 0,
+      turnoutPct: 0,
+      byCity: [],
+      cecUpdatedAt: '',
+      fetchedAt: null,
+      endpointUsed: null,
+    };
+    this._refEndpointUrl = null;
 
-    // Hydrate cached districts from SQLite
     for (const c of CITIES_META.cities) {
       const saved = getDistrictsByCity(c.code);
       if (saved.length > 0) this.districtsCache.set(c.code, saved);
@@ -61,6 +96,7 @@ export class CecPoller extends EventEmitter {
       sourceUrl: 'https://vote.cec.gov.tw/2026-local/',
       pollIntervalMs: CITY_POLL_INTERVAL_MS,
       districtPollIntervalMs: DISTRICT_POLL_INTERVAL_MS,
+      adaptiveCompletedIntervalMs: COMPLETED_CITY_RECHECK_MS,
       cycleCount: 0,
       lastCycleMs: 0,
       lastCycleAt: null,
@@ -68,24 +104,25 @@ export class CecPoller extends EventEmitter {
       http304: 0,
       httpErrors: 0,
       rollbacksBlocked: 0,
-      status: 'STARTING', // STARTING | LIVE | DEGRADED
+      adaptiveSkippedCount: 0,
+      consecutiveFailCycles: 0,
+      status: 'STARTING',
       lastError: null,
     };
 
     this._cityTimer = null;
     this._districtTimer = null;
+    this._refTimer = null;
     this._pollingCities = false;
     this._pollingDistricts = new Set();
+    this._pollingRef = false;
   }
 
-  /**
-   * Conditional HTTP GET using ETag / Last-Modified for minimum latency & bandwidth
-   */
   async fetchConditional(url, force = false) {
     const cached = this.etags.get(url);
     const headers = {
-      'User-Agent': 'Taiwan2026LiveTally/1.0 (Official CEC Poller)',
-      Accept: 'text/html,application/xhtml+xml',
+      'User-Agent': 'Taiwan2026LiveTally/2.0 (Official CEC Adaptive Poller)',
+      Accept: 'text/html,application/xhtml+xml,application/json',
     };
     if (!force && cached?.etag) headers['If-None-Match'] = cached.etag;
     if (!force && cached?.lastModified) headers['If-Modified-Since'] = cached.lastModified;
@@ -113,26 +150,51 @@ export class CecPoller extends EventEmitter {
       return { status: 200, html };
     } catch (err) {
       this.telemetry.httpErrors++;
-      return { status: 0, error: err?.name === 'AbortError' ? 'TIMEOUT' : err?.message || 'FETCH_ERROR' };
+      return {
+        status: 0,
+        error: err?.name === 'AbortError' ? 'TIMEOUT' : err?.message || 'FETCH_ERROR',
+      };
     } finally {
       clearTimeout(timeout);
     }
   }
 
   /**
-   * Poll all 22 cities' TC + SC files concurrently
+   * Adaptive city poller: skips 100%-completed & verified cities for 60s
+   * to maximize speed & minimize load on unfinished battleground cities.
    */
   async pollAllCities({ force = false } = {}) {
     if (this._pollingCities && !force) return { updated: [], skipped: true };
     this._pollingCities = true;
     const t0 = performance.now();
+    const nowMs = Date.now();
 
     const updatedCities = [];
     const newEvents = [];
     let successCount = 0;
+    let polledTargets = 0;
 
     try {
-      await mapPool(CITIES_META.cities, MAX_CONCURRENCY, async (meta) => {
+      const targets = CITIES_META.cities.filter((meta) => {
+        if (force) return true;
+        const prev = this.cities.get(meta.code);
+        const lastAt = this.lastCityPollAt.get(meta.code) || 0;
+        if (
+          prev &&
+          prev.isComplete &&
+          prev.verification?.status === 'VERIFIED' &&
+          nowMs - lastAt < COMPLETED_CITY_RECHECK_MS
+        ) {
+          this.telemetry.adaptiveSkippedCount++;
+          return false;
+        }
+        return true;
+      });
+
+      polledTargets = targets.length;
+
+      await mapPool(targets, MAX_CONCURRENCY, async (meta) => {
+        this.lastCityPollAt.set(meta.code, Date.now());
         const tcUrl = `${CEC_BASE}/TC/${meta.code}000000000000.html`;
         const scUrl = `${CEC_BASE}/SC/${meta.code}000000000000.html`;
 
@@ -143,7 +205,6 @@ export class CecPoller extends EventEmitter {
 
         if (tcRes.status === 200 || tcRes.status === 304) successCount++;
 
-        // Parse SC if updated
         let scParsed = null;
         if (scRes.status === 200 && scRes.html) {
           scParsed = parseOutlineTable(scRes.html);
@@ -154,12 +215,10 @@ export class CecPoller extends EventEmitter {
 
         const prev = this.cities.get(meta.code) || null;
 
-        // Fast path: neither TC nor SC changed and we already have a verified snapshot
         if (tcRes.status === 304 && scRes.status === 304 && prev) {
           return;
         }
 
-        // Only SC changed (e.g. SC caught up to TC a second later) -> re-verify outline against existing TC
         if (tcRes.status === 304 && scParsed && prev) {
           const syntheticTc = {
             reportedStations: prev.reportedStations,
@@ -171,7 +230,6 @@ export class CecPoller extends EventEmitter {
           };
           const check = validateAndEnrichCity({ meta, tc: syntheticTc, sc: scParsed, prev });
           if (check.ok) {
-            // Preserve zero deltas since candidate votes didn't move
             check.snapshot.deltaStations = 0;
             check.snapshot.deltaTotalVotes = 0;
             check.snapshot.candidates = check.snapshot.candidates.map((c) => ({ ...c, deltaVotes: 0 }));
@@ -256,8 +314,16 @@ export class CecPoller extends EventEmitter {
       this.telemetry.cycleCount++;
       this.telemetry.lastCycleMs = elapsed;
       this.telemetry.lastCycleAt = new Date().toISOString();
-      this.telemetry.status = successCount >= 18 ? 'LIVE' : successCount > 0 ? 'DEGRADED' : 'DEGRADED';
-      this.telemetry.lastError = successCount === 0 ? '無法連線至中選會計票伺服器，顯示本機已快取驗證資料' : null;
+
+      if (polledTargets === 0 || successCount >= Math.max(1, Math.floor(polledTargets * 0.7))) {
+        this.telemetry.consecutiveFailCycles = 0;
+        this.telemetry.status = 'LIVE';
+        this.telemetry.lastError = null;
+      } else {
+        this.telemetry.consecutiveFailCycles++;
+        this.telemetry.status = 'DEGRADED';
+        this.telemetry.lastError = '中選會伺服器尖峰繁忙，系統已保留最新驗證快照並自動重試';
+      }
 
       if (updatedCities.length > 0) {
         this.emit('city_updates', {
@@ -277,8 +343,128 @@ export class CecPoller extends EventEmitter {
   }
 
   /**
-   * Poll all districts (行政區) for a specific city on-demand or while watched
+   * Auto-discover official CEC 2026 Referendum Case 22 URL from tree-compiled.2026-ref.min.json
+   * with safe fallback probing.
    */
+  async resolveReferendumUrl() {
+    if (this._refEndpointUrl) return this._refEndpointUrl;
+
+    // 1. Inspect CEC tree definition dynamically
+    try {
+      const res = await this.fetchConditional(
+        `${CEC_REF_BASE}/assets/def/tree-compiled.2026-ref.min.json`,
+        true
+      );
+      if (res.status === 200 && res.html) {
+        const tree = JSON.parse(res.html);
+        const prefixes = new Set();
+        const raw = JSON.stringify(tree);
+        for (const m of raw.matchAll(/"prefix"\s*:\s*"([A-Za-z0-9_-]+)"/g)) {
+          prefixes.add(m[1]);
+        }
+        const candidates = [];
+        for (const p of prefixes) {
+          candidates.push(`${CEC_REF_BASE}/zh-TW/${p}/00000000000000000.html`);
+          candidates.push(`${CEC_REF_BASE}/zh-TW/${p}/000000000000000000.html`);
+          candidates.push(`${CEC_REF_BASE}/zh-TW/${p}/22000000000000000.html`);
+        }
+        for (const url of candidates) {
+          const probe = await this.fetchConditional(url, true);
+          if (probe.status === 200 && probe.html && probe.html.includes('同意')) {
+            this._refEndpointUrl = url;
+            return url;
+          }
+        }
+      }
+    } catch {
+      // fall through to standard probes
+    }
+
+    // 2. Fallback standard CEC referendum URL candidates
+    const fallbacks = [
+      `${CEC_REF_BASE}/zh-TW/F1/00000000000000000.html`,
+      `${CEC_REF_BASE}/zh-TW/FF/00000000000000000.html`,
+      `${CEC_REF_BASE}/zh-TW/00/00000000000000000.html`,
+      `${CEC_REF_BASE}/zh-TW/R1/00000000000000000.html`,
+      `${CEC_REF_BASE}/zh-TW/22/00000000000000000.html`,
+    ];
+    for (const url of fallbacks) {
+      const probe = await this.fetchConditional(url, true);
+      if (probe.status === 200 && probe.html && probe.html.includes('同意')) {
+        this._refEndpointUrl = url;
+        return url;
+      }
+    }
+    return null;
+  }
+
+  async pollReferendum({ force = false } = {}) {
+    if (this._pollingRef && !force) return this.referendum;
+    this._pollingRef = true;
+    try {
+      const url = await this.resolveReferendumUrl();
+      if (!url) return this.referendum;
+
+      const res = await this.fetchConditional(url, force);
+      if (res.status !== 200 || !res.html) return this.referendum;
+
+      const parsed = parseReferendumTable(res.html);
+      const nat = parsed.national;
+      if (!nat) return this.referendum;
+
+      // Anti-rollback guard
+      if (
+        this.referendum.reportedStations > 0 &&
+        parsed.reportedStations < this.referendum.reportedStations
+      ) {
+        return this.referendum;
+      }
+
+      const eligible = REFERENDUM_META.officialEligibleVoters;
+      const threshold = REFERENDUM_META.passThresholdVotes;
+      const agreePctOfEligible = Number(((nat.agree / eligible) * 100).toFixed(2));
+      const thresholdProgressPct = Number(Math.min(100, (nat.agree / threshold) * 100).toFixed(2));
+      const passedThreshold = nat.agree >= threshold && nat.agree > nat.disagree;
+
+      const nextRef = {
+        ...REFERENDUM_META,
+        status: parsed.reportedStations > 0 ? 'LIVE' : 'WAITING',
+        reportedStations: parsed.reportedStations,
+        totalStations: parsed.totalStations || 18248,
+        progressPct: parsed.progressPct,
+        agree: nat.agree,
+        disagree: nat.disagree,
+        agreePct: nat.agreePct,
+        disagreePct: nat.disagreePct,
+        agreePctOfEligible,
+        thresholdProgressPct,
+        passedThreshold,
+        validVotes: nat.validVotes,
+        invalidVotes: nat.invalidVotes,
+        totalBallots: nat.totalBallots,
+        turnoutPct: nat.turnoutPct,
+        byCity: parsed.byCity,
+        cecUpdatedAt: parsed.cecUpdatedAt,
+        fetchedAt: new Date().toISOString(),
+        endpointUsed: url,
+      };
+
+      const changed =
+        this.referendum.agree !== nextRef.agree ||
+        this.referendum.disagree !== nextRef.disagree ||
+        this.referendum.reportedStations !== nextRef.reportedStations;
+
+      this.referendum = nextRef;
+      if (changed) {
+        saveKv('referendum_22', nextRef);
+        this.emit('referendum_update', { referendum: nextRef });
+      }
+      return nextRef;
+    } finally {
+      this._pollingRef = false;
+    }
+  }
+
   async pollCityDistricts(cityCode, { force = false } = {}) {
     const meta = CITY_BY_CODE.get(cityCode);
     if (!meta) return [];
@@ -300,19 +486,13 @@ export class CecPoller extends EventEmitter {
         const scRow = scDistrictMap[dMeta.name] || null;
 
         if (res.status === 304 && prev) {
-          // Attach latest SC outline if available
-          if (scRow) {
-            return { ...prev, outline: scRow };
-          }
-          return prev;
+          return scRow ? { ...prev, outline: scRow } : prev;
         }
-
         if (res.status !== 200 || !res.html) {
           return prev;
         }
 
         const parsed = parseCandidateTable(res.html);
-        // Anti-rollback for district too
         if (prev && parsed.reportedStations < prev.reportedStations) {
           return prev;
         }
@@ -381,7 +561,6 @@ export class CecPoller extends EventEmitter {
     if (!CITY_BY_CODE.has(cityCode)) return;
     const prev = this.watchedCities.get(cityCode) || 0;
     this.watchedCities.set(cityCode, prev + 1);
-    // Trigger immediate background refresh for snappy UX
     this.pollCityDistricts(cityCode).catch(() => {});
   }
 
@@ -446,13 +625,28 @@ export class CecPoller extends EventEmitter {
     };
   }
 
-  start() {
-    // Initial immediate poll
-    this.pollAllCities({ force: true }).catch(() => {});
+  _scheduleNextCityPoll() {
+    // Exponential backoff if CEC CDN briefly fails consecutively
+    const backoff =
+      this.telemetry.consecutiveFailCycles > 0
+        ? Math.min(30000, CITY_POLL_INTERVAL_MS * Math.pow(2, this.telemetry.consecutiveFailCycles))
+        : CITY_POLL_INTERVAL_MS;
 
-    this._cityTimer = setInterval(() => {
-      this.pollAllCities().catch(() => {});
-    }, CITY_POLL_INTERVAL_MS);
+    this._cityTimer = setTimeout(async () => {
+      await this.pollAllCities().catch(() => {});
+      this._scheduleNextCityPoll();
+    }, backoff);
+  }
+
+  start() {
+    this.pollAllCities({ force: true })
+      .catch(() => {})
+      .finally(() => this._scheduleNextCityPoll());
+
+    this.pollReferendum({ force: true }).catch(() => {});
+    this._refTimer = setInterval(() => {
+      this.pollReferendum().catch(() => {});
+    }, REF_POLL_INTERVAL_MS);
 
     this._districtTimer = setInterval(() => {
       for (const [cityCode, count] of this.watchedCities.entries()) {
@@ -464,7 +658,8 @@ export class CecPoller extends EventEmitter {
   }
 
   stop() {
-    if (this._cityTimer) clearInterval(this._cityTimer);
+    if (this._cityTimer) clearTimeout(this._cityTimer);
     if (this._districtTimer) clearInterval(this._districtTimer);
+    if (this._refTimer) clearInterval(this._refTimer);
   }
 }

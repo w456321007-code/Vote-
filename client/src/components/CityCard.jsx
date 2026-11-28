@@ -1,7 +1,7 @@
 import React from 'react';
 import { fmtNum, fmtPct, getPartyStyle } from '../utils/format';
 
-export default function CityCard({ city, flashing, onSelect }) {
+export default function CityCard({ city, flashing, pinned, onTogglePin, onSelect }) {
   const topCandidates = city.candidates.slice(0, 3);
   const isClose = city.totalCandidateVotes > 0 && city.leadMarginPct < 5 && !city.isComplete;
   const verifyStatus = city.verification?.status || 'VERIFIED';
@@ -9,14 +9,33 @@ export default function CityCard({ city, flashing, onSelect }) {
     verifyStatus === 'VERIFIED' ? '已校驗' : verifyStatus === 'SYNCING' ? '同步校對' : '留意';
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       id={`city-card-${city.code}`}
-      className={`city-card ${flashing ? 'flashing' : ''}`}
+      className={`city-card ${flashing ? 'flashing' : ''} ${pinned ? 'pinned-card' : ''}`}
       onClick={() => onSelect(city.code)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(city.code);
+        }
+      }}
     >
       <div className="city-card-head">
         <div className="city-title-wrap">
+          <button
+            type="button"
+            className={`pin-btn ${pinned ? 'pinned' : ''}`}
+            title={pinned ? '取消釘選關注' : '釘選置頂關注'}
+            aria-label={pinned ? `取消釘選${city.name}` : `釘選關注${city.name}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTogglePin(city.code);
+            }}
+          >
+            {pinned ? '★' : '☆'}
+          </button>
           <h3 className="city-name">{city.name}</h3>
           {city.isSix && <span className="tag-six">六都</span>}
           {city.isComplete && <span className="tag-done">開票完成</span>}
@@ -93,6 +112,6 @@ export default function CityCard({ city, flashing, onSelect }) {
           <div className="station-fill" style={{ width: `${Math.min(100, city.progressPct)}%` }} />
         </div>
       </div>
-    </button>
+    </div>
   );
 }
