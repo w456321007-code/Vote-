@@ -330,6 +330,22 @@ export default function App() {
           </>
         ) : (
           <>
+            {activeTab === 'overview' && (
+              <section className="ghibli-hero-banner" aria-label="吉卜力台灣開票之夜主視覺">
+                <div className="ghibli-hero-overlay">
+                  <div className="ghibli-hero-copy">
+                    <span className="ghibli-hero-kicker">115 年九合一地方公職人員選舉 · 即時開票手札</span>
+                    <h2 className="ghibli-hero-headline">夕陽雲海下的台灣即時開票戰情室</h2>
+                  </div>
+                  <div className="ghibli-hero-badges mono">
+                    <span>已開 {summary?.reportedStations?.toLocaleString('zh-TW') ?? '—'} 所</span>
+                    <span>進度 {summary ? `${summary.progressPct.toFixed(1)}%` : '—'}</span>
+                    <span>中選會 {summary?.latestCecUpdatedAt || '同步中'}</span>
+                  </div>
+                </div>
+              </section>
+            )}
+
             <PartySummaryBar summary={summary} />
 
             {activeTab === 'overview' && pinnedCities.length > 0 && (

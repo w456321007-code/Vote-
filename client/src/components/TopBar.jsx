@@ -137,9 +137,9 @@ export default function TopBar({
             id="theme-toggle-btn"
             className="icon-btn"
             onClick={onToggleTheme}
-            title="切換深色電視牆／淺色日間模式"
+            title="切換吉卜力夜燈模式／晴空水彩模式"
           >
-            {theme === 'dark' ? '淺色' : '深色'}
+            {theme === 'dark' ? '晴空' : '夜燈'}
           </button>
           <button
             type="button"

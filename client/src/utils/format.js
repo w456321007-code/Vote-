@@ -1,16 +1,16 @@
 export const PARTY_META = {
-  民進黨: { color: '#168A47', bg: '#ECFDF3', border: '#A7F3D0', short: '民' },
-  國民黨: { color: '#1A4FD6', bg: '#EFF6FF', border: '#BFDBFE', short: '國' },
-  民眾黨: { color: '#0E9AA7', bg: '#ECFEFF', border: '#A5F3FC', short: '眾' },
-  無黨籍: { color: '#64748B', bg: '#F1F5F9', border: '#CBD5E1', short: '無' },
+  民進黨: { color: '#2E7D4F', bg: '#EAF6EE', border: '#A7D7B9', short: '民' },
+  國民黨: { color: '#2B5B9E', bg: '#EBF2FA', border: '#B3CBE9', short: '國' },
+  民眾黨: { color: '#23878C', bg: '#E9F7F7', border: '#A6DADC', short: '眾' },
+  無黨籍: { color: '#6B655D', bg: '#F2EFE9', border: '#D4CCC0', short: '無' },
 };
 
 export function getPartyStyle(party) {
   return (
     PARTY_META[party] || {
-      color: '#B45309',
-      bg: '#FFFBEB',
-      border: '#FDE68A',
+      color: '#B56527',
+      bg: '#FBF2E8',
+      border: '#E8C9A4',
       short: (party || '他').slice(0, 1),
     }
   );
