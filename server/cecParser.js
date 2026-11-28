@@ -194,19 +194,26 @@ export function parseOutlineTable(html) {
 
 /**
  * Parse CEC Referendum HTML fragment (115年全國性公民投票 第22案)
- * Dynamically inspects <thead> columns for 同意/不同意/有效票/無效票/投票數/投票權人數/投票率%
+ * Supports all 3 CEC table layouts:
+ *   A) Multi-row horizontal table with 行政區/縣市 column (總計 + per-city rows)
+ *   B) Single-row horizontal table without 行政區 column (standard CEC national votes table)
+ *   C) Vertical key-value table (label cell + value cell)
  */
 export function parseReferendumTable(html) {
-  const stationsMatch = html.match(/已送投票所數\/總投票所數:\s*([\d,]+)\s*\/\s*([\d,]+)/);
+  const stationsMatch = html.match(/已送投票所數\s*\/\s*總投票所數\s*[:：]\s*([\d,]+)\s*\/\s*([\d,]+)/);
   const reportedStations = stationsMatch ? parseIntSafe(stationsMatch[1]) : 0;
   const totalStations = stationsMatch ? parseIntSafe(stationsMatch[2]) : 0;
 
-  const updatedMatch = html.match(/資料更新時間:(?:&nbsp;|\s)*([^<]+)/);
+  const updatedMatch = html.match(/資料更新時間\s*[:：](?:&nbsp;|\s)*([^<]+)/);
   const cecUpdatedAt = updatedMatch ? stripTags(updatedMatch[1]) : '';
 
   const theadMatch = html.match(/<thead>([\s\S]*?)<\/thead>/i);
+  const ths = theadMatch
+    ? [...theadMatch[1].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi)].map((m) => stripTags(m[1]))
+    : [];
+
   const idxMap = {
-    area: 0,
+    area: -1,
     agree: -1,
     disagree: -1,
     valid: -1,
@@ -219,38 +226,45 @@ export function parseReferendumTable(html) {
     agreePctEligible: -1,
   };
 
-  if (theadMatch) {
-    const ths = [...theadMatch[1].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi)].map((m) =>
-      stripTags(m[1])
-    );
-    ths.forEach((label, i) => {
-      if (label.includes('行政區') || label.includes('縣市')) idxMap.area = i;
-      else if (label.includes('不同意') && label.includes('率')) idxMap.disagreePctValid = i;
-      else if (label.includes('不同意')) idxMap.disagree = i;
-      else if (label.includes('同意') && label.includes('投票權人')) idxMap.agreePctEligible = i;
-      else if (label.includes('同意') && label.includes('率')) idxMap.agreePctValid = i;
-      else if (label.includes('同意')) idxMap.agree = i;
-      else if (label.includes('有效')) idxMap.valid = i;
-      else if (label.includes('無效')) idxMap.invalid = i;
-      else if (label.includes('投票權人')) idxMap.eligible = i;
-      else if (label.includes('投票率')) idxMap.turnout = i;
-      else if (label.includes('投票數')) idxMap.ballots = i;
-    });
-  }
+  ths.forEach((label, i) => {
+    if (label.includes('行政區') || label.includes('縣市') || label.includes('地區')) {
+      idxMap.area = i;
+    } else if (label.includes('不同意') && (label.includes('率') || label.includes('%') || label.includes('比例') || label.includes('百分比'))) {
+      idxMap.disagreePctValid = i;
+    } else if (label.includes('不同意')) {
+      idxMap.disagree = i;
+    } else if (label.includes('同意') && label.includes('投票權人')) {
+      idxMap.agreePctEligible = i;
+    } else if (label.includes('同意') && (label.includes('率') || label.includes('%') || label.includes('比例') || label.includes('百分比'))) {
+      idxMap.agreePctValid = i;
+    } else if (label.includes('同意')) {
+      idxMap.agree = i;
+    } else if (label.includes('無效')) {
+      idxMap.invalid = i;
+    } else if (label.includes('有效')) {
+      idxMap.valid = i;
+    } else if (label.includes('投票權人')) {
+      idxMap.eligible = i;
+    } else if (label.includes('投票率')) {
+      idxMap.turnout = i;
+    } else if (label.includes('投票數')) {
+      idxMap.ballots = i;
+    }
+  });
 
   const tbodyMatch = html.match(/<tbody>([\s\S]*?)<\/tbody>/i);
   let national = null;
   const byCity = [];
 
-  if (tbodyMatch) {
-    const trMatches = tbodyMatch[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi);
+  if (tbodyMatch && idxMap.agree >= 0) {
+    const trMatches = [...tbodyMatch[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
     for (const trMatch of trMatches) {
-      const tds = [...trMatch[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) =>
+      const tds = [...trMatch[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((m) =>
         stripTags(m[1])
       );
-      if (tds.length < 3) continue;
+      if (tds.length < 2) continue;
 
-      const areaName = tds[idxMap.area] || '';
+      const areaName = idxMap.area >= 0 ? tds[idxMap.area] || '' : '全國';
       const agree = idxMap.agree >= 0 ? parseIntSafe(tds[idxMap.agree]) : 0;
       const disagree = idxMap.disagree >= 0 ? parseIntSafe(tds[idxMap.disagree]) : 0;
       const validVotes = idxMap.valid >= 0 ? parseIntSafe(tds[idxMap.valid]) : agree + disagree;
@@ -290,7 +304,13 @@ export function parseReferendumTable(html) {
         turnoutPct,
       };
 
-      if (areaName === '總計' || areaName === '全國' || areaName === '合計' || tds.length <= 6 && !national) {
+      if (
+        idxMap.area === -1 ||
+        areaName === '總計' ||
+        areaName === '全國' ||
+        areaName === '合計' ||
+        trMatches.length === 1
+      ) {
         if (!national || areaName === '總計' || areaName === '全國') {
           national = row;
         } else {
@@ -299,6 +319,50 @@ export function parseReferendumTable(html) {
       } else {
         byCity.push(row);
       }
+    }
+  }
+
+  // Fallback Layout C: vertical key-value table (e.g. <tr><th>同意票數</th><td>...</td></tr>)
+  if (!national) {
+    const kv = {};
+    const allTrs = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+    for (const trMatch of allTrs) {
+      const cells = [...trMatch[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((m) =>
+        stripTags(m[1])
+      );
+      if (cells.length >= 2) {
+        const label = cells[0];
+        const val = cells[1];
+        if (label.includes('不同意') && !label.includes('率') && !label.includes('%')) kv.disagree = parseIntSafe(val);
+        else if (label.includes('同意') && !label.includes('率') && !label.includes('%') && !label.includes('權人')) kv.agree = parseIntSafe(val);
+        else if (label.includes('無效')) kv.invalidVotes = parseIntSafe(val);
+        else if (label.includes('有效')) kv.validVotes = parseIntSafe(val);
+        else if (label.includes('投票權人')) kv.eligibleVoters = parseIntSafe(val);
+        else if (label.includes('投票率')) kv.turnoutPct = parseFloatSafe(val);
+        else if (label.includes('投票數')) kv.totalBallots = parseIntSafe(val);
+      }
+    }
+    if (kv.agree !== undefined || kv.disagree !== undefined) {
+      const agree = kv.agree || 0;
+      const disagree = kv.disagree || 0;
+      const validVotes = kv.validVotes ?? agree + disagree;
+      const invalidVotes = kv.invalidVotes || 0;
+      const totalBallots = kv.totalBallots ?? validVotes + invalidVotes;
+      const eligibleVoters = kv.eligibleVoters || 0;
+      national = {
+        areaName: '全國',
+        agree,
+        disagree,
+        agreePct: validVotes > 0 ? Number(((agree / validVotes) * 100).toFixed(2)) : 0,
+        disagreePct: validVotes > 0 ? Number(((disagree / validVotes) * 100).toFixed(2)) : 0,
+        validVotes,
+        invalidVotes,
+        totalBallots,
+        eligibleVoters,
+        turnoutPct:
+          kv.turnoutPct ??
+          (eligibleVoters > 0 ? Number(((totalBallots / eligibleVoters) * 100).toFixed(2)) : 0),
+      };
     }
   }
 

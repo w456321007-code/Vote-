@@ -343,59 +343,95 @@ export class CecPoller extends EventEmitter {
   }
 
   /**
-   * Auto-discover official CEC 2026 Referendum Case 22 URL from tree-compiled.2026-ref.min.json
-   * with safe fallback probing.
+   * Auto-discover official CEC 2026 Referendum Case 22 URL by inspecting indexM.html
+   * and walking the exact VoteApp tree serial definitions (prefix, c, y, content, full).
    */
   async resolveReferendumUrl() {
     if (this._refEndpointUrl) return this._refEndpointUrl;
 
-    // 1. Inspect CEC tree definition dynamically
+    const candidateUrls = new Set();
+
+    // 1. Discover exact tree-compiled filename from indexM.html
+    let treeUrl = `${CEC_REF_BASE}/assets/def/tree-compiled.2026-ref.min.json`;
     try {
-      const res = await this.fetchConditional(
-        `${CEC_REF_BASE}/assets/def/tree-compiled.2026-ref.min.json`,
-        true
-      );
+      const idxRes = await this.fetchConditional(`${CEC_REF_BASE}/zh-TW/indexM.html`, true);
+      if (idxRes.status === 200 && idxRes.html) {
+        const m = idxRes.html.match(/\.\.\/(assets\/def\/[^"']+\.json)/);
+        if (m) treeUrl = `${CEC_REF_BASE}/${m[1]}`;
+      }
+    } catch {
+      // keep default treeUrl
+    }
+
+    // 2. Parse tree JSON and collect all serial definitions (prefix, y, r, content, full)
+    const prefixes = new Set(['00', 'F1', 'F2', 'FF', 'RF', 'R1', '22', 'T1', 'TC']);
+    const yVals = new Set(['00', '01', '22']);
+    let treeHead = null;
+
+    try {
+      const res = await this.fetchConditional(treeUrl, true);
       if (res.status === 200 && res.html) {
-        const tree = JSON.parse(res.html);
-        const prefixes = new Set();
-        const raw = JSON.stringify(tree);
+        const raw = res.html;
+        treeHead = raw.slice(0, 600);
         for (const m of raw.matchAll(/"prefix"\s*:\s*"([A-Za-z0-9_-]+)"/g)) {
           prefixes.add(m[1]);
         }
-        const candidates = [];
-        for (const p of prefixes) {
-          candidates.push(`${CEC_REF_BASE}/zh-TW/${p}/00000000000000000.html`);
-          candidates.push(`${CEC_REF_BASE}/zh-TW/${p}/000000000000000000.html`);
-          candidates.push(`${CEC_REF_BASE}/zh-TW/${p}/22000000000000000.html`);
+        for (const m of raw.matchAll(/"(?:y|r|case|caseNo)"\s*:\s*"([A-Za-z0-9_-]+)"/g)) {
+          yVals.add(m[1]);
         }
-        for (const url of candidates) {
-          const probe = await this.fetchConditional(url, true);
-          if (probe.status === 200 && probe.html && probe.html.includes('同意')) {
-            this._refEndpointUrl = url;
-            return url;
+        for (const m of raw.matchAll(/"full"\s*:\s*"([^"]+\.html)"/g)) {
+          const full = m[1].replace(/^\/+/, '');
+          candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${full}`);
+        }
+        for (const m of raw.matchAll(/"content"\s*:\s*"([A-Za-z0-9_-]+)"/g)) {
+          const content = m[1];
+          candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${content}.html`);
+          for (const p of prefixes) {
+            candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${p}/${content}.html`);
           }
         }
       }
     } catch {
-      // fall through to standard probes
+      // fall through to probes
     }
 
-    // 2. Fallback standard CEC referendum URL candidates
-    const fallbacks = [
-      `${CEC_REF_BASE}/zh-TW/F1/00000000000000000.html`,
-      `${CEC_REF_BASE}/zh-TW/FF/00000000000000000.html`,
-      `${CEC_REF_BASE}/zh-TW/00/00000000000000000.html`,
-      `${CEC_REF_BASE}/zh-TW/R1/00000000000000000.html`,
-      `${CEC_REF_BASE}/zh-TW/22/00000000000000000.html`,
-    ];
-    for (const url of fallbacks) {
+    // 3. Generate standard VoteApp computeLink combinations:
+    //    prefix / c(5) + y(2) + d(3) + v(3) + b(4) .html  AND  prefix / 00000000000000000.html
+    for (const p of prefixes) {
+      for (const y of yVals) {
+        candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${p}/00000${y}0000000000.html`);
+        candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${p}/${y}000000000000000.html`);
+        candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${p}/F${y}00000000000000.html`);
+      }
+      candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${p}/00000000000000000.html`);
+      candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${p}/000000000000000000.html`);
+      candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${p}/0000000000000000.html`);
+      candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${p}/000000000000000.html`);
+      candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${p}/000000000000.html`);
+      candidateUrls.add(`${CEC_REF_BASE}/zh-TW/${p}/00000.html`);
+    }
+
+    const list = Array.from(candidateUrls);
+    let foundUrl = null;
+
+    await mapPool(list, MAX_CONCURRENCY, async (url) => {
+      if (foundUrl) return;
       const probe = await this.fetchConditional(url, true);
       if (probe.status === 200 && probe.html && probe.html.includes('同意')) {
-        this._refEndpointUrl = url;
-        return url;
+        const parsed = parseReferendumTable(probe.html);
+        if (parsed.national) {
+          foundUrl = url;
+        }
       }
+    });
+
+    if (foundUrl) {
+      this._refEndpointUrl = foundUrl;
+      this.referendum.debugInfo = undefined;
+    } else {
+      this.referendum.debugInfo = { treeUrl, prefixes: [...prefixes], yVals: [...yVals], treeHead };
     }
-    return null;
+    return foundUrl;
   }
 
   async pollReferendum({ force = false } = {}) {
@@ -420,6 +456,25 @@ export class CecPoller extends EventEmitter {
         return this.referendum;
       }
 
+      // If national page only had 1 summary row, also fetch per-city pages when URL matches prefix/00000... pattern
+      let byCity = parsed.byCity || [];
+      const cityPatternMatch = url.match(/^(https:\/\/vote\.cec\.gov\.tw\/2026-ref\/zh-TW\/[^/]+\/)00000([A-Za-z0-9]{2}0{10}\.html)$/);
+      if (byCity.length === 0 && cityPatternMatch) {
+        const [, prefixBase, suffixRest] = cityPatternMatch;
+        const cityRows = await mapPool(CITIES_META.cities, MAX_CONCURRENCY, async (meta) => {
+          const cUrl = `${prefixBase}${meta.code}${suffixRest}`;
+          const cRes = await this.fetchConditional(cUrl, force);
+          if (cRes.status !== 200 || !cRes.html) return null;
+          const cp = parseReferendumTable(cRes.html);
+          if (!cp.national) return null;
+          return { ...cp.national, areaName: meta.name };
+        });
+        const validCityRows = cityRows.filter(Boolean);
+        if (validCityRows.length > 0) {
+          byCity = validCityRows;
+        }
+      }
+
       const eligible = REFERENDUM_META.officialEligibleVoters;
       const threshold = REFERENDUM_META.passThresholdVotes;
       const agreePctOfEligible = Number(((nat.agree / eligible) * 100).toFixed(2));
@@ -428,7 +483,7 @@ export class CecPoller extends EventEmitter {
 
       const nextRef = {
         ...REFERENDUM_META,
-        status: parsed.reportedStations > 0 ? 'LIVE' : 'WAITING',
+        status: parsed.reportedStations > 0 || nat.agree + nat.disagree > 0 ? 'LIVE' : 'WAITING',
         reportedStations: parsed.reportedStations,
         totalStations: parsed.totalStations || 18248,
         progressPct: parsed.progressPct,
@@ -443,7 +498,7 @@ export class CecPoller extends EventEmitter {
         invalidVotes: nat.invalidVotes,
         totalBallots: nat.totalBallots,
         turnoutPct: nat.turnoutPct,
-        byCity: parsed.byCity,
+        byCity: byCity.length > 0 ? byCity : this.referendum.byCity || [],
         cecUpdatedAt: parsed.cecUpdatedAt,
         fetchedAt: new Date().toISOString(),
         endpointUsed: url,
@@ -452,7 +507,8 @@ export class CecPoller extends EventEmitter {
       const changed =
         this.referendum.agree !== nextRef.agree ||
         this.referendum.disagree !== nextRef.disagree ||
-        this.referendum.reportedStations !== nextRef.reportedStations;
+        this.referendum.reportedStations !== nextRef.reportedStations ||
+        this.referendum.endpointUsed !== nextRef.endpointUsed;
 
       this.referendum = nextRef;
       if (changed) {
