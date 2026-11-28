@@ -1,0 +1,2111 @@
+{
+  "election": "115年直轄市長及縣市長選舉",
+  "date": "2026-11-28",
+  "source": "https://vote.cec.gov.tw/2026-local/",
+  "cities": [
+    {
+      "order": 0,
+      "code": "63000",
+      "name": "臺北市",
+      "en": "Taipei City",
+      "kind": "直轄市長",
+      "isSix": true,
+      "region": "north",
+      "regionLabel": "北部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "松山區",
+          "en": "Songshan Dist."
+        },
+        {
+          "code": "020",
+          "name": "信義區",
+          "en": "Xinyi Dist."
+        },
+        {
+          "code": "030",
+          "name": "大安區",
+          "en": "Da’an Dist."
+        },
+        {
+          "code": "040",
+          "name": "中山區",
+          "en": "Zhongshan Dist."
+        },
+        {
+          "code": "050",
+          "name": "中正區",
+          "en": "Zhongzheng Dist."
+        },
+        {
+          "code": "060",
+          "name": "大同區",
+          "en": "Datong Dist."
+        },
+        {
+          "code": "070",
+          "name": "萬華區",
+          "en": "Wanhua Dist."
+        },
+        {
+          "code": "080",
+          "name": "文山區",
+          "en": "Wenshan Dist."
+        },
+        {
+          "code": "090",
+          "name": "南港區",
+          "en": "Nangang Dist."
+        },
+        {
+          "code": "100",
+          "name": "內湖區",
+          "en": "Neihu Dist."
+        },
+        {
+          "code": "110",
+          "name": "士林區",
+          "en": "Shilin Dist."
+        },
+        {
+          "code": "120",
+          "name": "北投區",
+          "en": "Beitou Dist."
+        }
+      ]
+    },
+    {
+      "order": 1,
+      "code": "65000",
+      "name": "新北市",
+      "en": "New Taipei City",
+      "kind": "直轄市長",
+      "isSix": true,
+      "region": "north",
+      "regionLabel": "北部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "板橋區",
+          "en": "Banqiao Dist."
+        },
+        {
+          "code": "020",
+          "name": "三重區",
+          "en": "Sanchong Dist."
+        },
+        {
+          "code": "030",
+          "name": "中和區",
+          "en": "Zhonghe Dist."
+        },
+        {
+          "code": "040",
+          "name": "永和區",
+          "en": "Yonghe Dist."
+        },
+        {
+          "code": "050",
+          "name": "新莊區",
+          "en": "Xinzhuang Dist."
+        },
+        {
+          "code": "060",
+          "name": "新店區",
+          "en": "Xindian Dist."
+        },
+        {
+          "code": "070",
+          "name": "樹林區",
+          "en": "Shulin Dist."
+        },
+        {
+          "code": "080",
+          "name": "鶯歌區",
+          "en": "Yingge Dist."
+        },
+        {
+          "code": "090",
+          "name": "三峽區",
+          "en": "Sanxia Dist."
+        },
+        {
+          "code": "100",
+          "name": "淡水區",
+          "en": "Tamsui Dist."
+        },
+        {
+          "code": "110",
+          "name": "汐止區",
+          "en": "Xizhi Dist."
+        },
+        {
+          "code": "120",
+          "name": "瑞芳區",
+          "en": "Ruifang Dist."
+        },
+        {
+          "code": "130",
+          "name": "土城區",
+          "en": "Tucheng Dist."
+        },
+        {
+          "code": "140",
+          "name": "蘆洲區",
+          "en": "Luzhou Dist."
+        },
+        {
+          "code": "150",
+          "name": "五股區",
+          "en": "Wugu Dist."
+        },
+        {
+          "code": "160",
+          "name": "泰山區",
+          "en": "Taishan Dist."
+        },
+        {
+          "code": "170",
+          "name": "林口區",
+          "en": "Linkou Dist."
+        },
+        {
+          "code": "180",
+          "name": "深坑區",
+          "en": "Shenkeng Dist."
+        },
+        {
+          "code": "190",
+          "name": "石碇區",
+          "en": "Shiding Dist."
+        },
+        {
+          "code": "200",
+          "name": "坪林區",
+          "en": "Pinglin Dist."
+        },
+        {
+          "code": "210",
+          "name": "三芝區",
+          "en": "Sanzhi Dist."
+        },
+        {
+          "code": "220",
+          "name": "石門區",
+          "en": "Shimen Dist."
+        },
+        {
+          "code": "230",
+          "name": "八里區",
+          "en": "Bali Dist."
+        },
+        {
+          "code": "240",
+          "name": "平溪區",
+          "en": "Pingxi Dist."
+        },
+        {
+          "code": "250",
+          "name": "雙溪區",
+          "en": "Shuangxi Dist."
+        },
+        {
+          "code": "260",
+          "name": "貢寮區",
+          "en": "Gongliao Dist."
+        },
+        {
+          "code": "270",
+          "name": "金山區",
+          "en": "Jinshan Dist."
+        },
+        {
+          "code": "280",
+          "name": "萬里區",
+          "en": "Wanli Dist."
+        },
+        {
+          "code": "290",
+          "name": "烏來區",
+          "en": "Wulai Dist."
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "code": "68000",
+      "name": "桃園市",
+      "en": "Taoyuan City",
+      "kind": "直轄市長",
+      "isSix": true,
+      "region": "north",
+      "regionLabel": "北部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "桃園區",
+          "en": "Taoyuan Dist."
+        },
+        {
+          "code": "020",
+          "name": "中壢區",
+          "en": "Zhongli Dist."
+        },
+        {
+          "code": "030",
+          "name": "大溪區",
+          "en": "Daxi Dist."
+        },
+        {
+          "code": "040",
+          "name": "楊梅區",
+          "en": "Yangmei Dist."
+        },
+        {
+          "code": "050",
+          "name": "蘆竹區",
+          "en": "Luzhu Dist."
+        },
+        {
+          "code": "060",
+          "name": "大園區",
+          "en": "Dayuan Dist."
+        },
+        {
+          "code": "070",
+          "name": "龜山區",
+          "en": "Guishan Dist."
+        },
+        {
+          "code": "080",
+          "name": "八德區",
+          "en": "Bade Dist."
+        },
+        {
+          "code": "090",
+          "name": "龍潭區",
+          "en": "Longtan Dist."
+        },
+        {
+          "code": "100",
+          "name": "平鎮區",
+          "en": "Pingzhen Dist."
+        },
+        {
+          "code": "110",
+          "name": "新屋區",
+          "en": "Xinwu Dist."
+        },
+        {
+          "code": "120",
+          "name": "觀音區",
+          "en": "Guanyin Dist."
+        },
+        {
+          "code": "130",
+          "name": "復興區",
+          "en": "Fuxing Dist."
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "code": "66000",
+      "name": "臺中市",
+      "en": "Taichung City",
+      "kind": "直轄市長",
+      "isSix": true,
+      "region": "central",
+      "regionLabel": "中部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "中區",
+          "en": "Central Dist."
+        },
+        {
+          "code": "020",
+          "name": "東區",
+          "en": "East Dist."
+        },
+        {
+          "code": "030",
+          "name": "南區",
+          "en": "South Dist."
+        },
+        {
+          "code": "040",
+          "name": "西區",
+          "en": "West Dist."
+        },
+        {
+          "code": "050",
+          "name": "北區",
+          "en": "North Dist."
+        },
+        {
+          "code": "060",
+          "name": "西屯區",
+          "en": "Xitun Dist."
+        },
+        {
+          "code": "070",
+          "name": "南屯區",
+          "en": "Nantun Dist."
+        },
+        {
+          "code": "080",
+          "name": "北屯區",
+          "en": "Beitun Dist."
+        },
+        {
+          "code": "090",
+          "name": "豐原區",
+          "en": "Fengyuan Dist."
+        },
+        {
+          "code": "100",
+          "name": "東勢區",
+          "en": "Dongshi Dist."
+        },
+        {
+          "code": "110",
+          "name": "大甲區",
+          "en": "Dajia Dist."
+        },
+        {
+          "code": "120",
+          "name": "清水區",
+          "en": "Qingshui Dist."
+        },
+        {
+          "code": "130",
+          "name": "沙鹿區",
+          "en": "Shalu Dist."
+        },
+        {
+          "code": "140",
+          "name": "梧棲區",
+          "en": "Wuqi Dist."
+        },
+        {
+          "code": "150",
+          "name": "后里區",
+          "en": "Houli Dist."
+        },
+        {
+          "code": "160",
+          "name": "神岡區",
+          "en": "Shengang Dist."
+        },
+        {
+          "code": "170",
+          "name": "潭子區",
+          "en": "Tanzi Dist."
+        },
+        {
+          "code": "180",
+          "name": "大雅區",
+          "en": "Daya Dist."
+        },
+        {
+          "code": "190",
+          "name": "新社區",
+          "en": "Xinshe Dist."
+        },
+        {
+          "code": "200",
+          "name": "石岡區",
+          "en": "Shigang Dist."
+        },
+        {
+          "code": "210",
+          "name": "外埔區",
+          "en": "Waipu Dist."
+        },
+        {
+          "code": "220",
+          "name": "大安區",
+          "en": "Da’an Dist."
+        },
+        {
+          "code": "230",
+          "name": "烏日區",
+          "en": "Wuri Dist."
+        },
+        {
+          "code": "240",
+          "name": "大肚區",
+          "en": "Dadu Dist."
+        },
+        {
+          "code": "250",
+          "name": "龍井區",
+          "en": "Longjing Dist."
+        },
+        {
+          "code": "260",
+          "name": "霧峰區",
+          "en": "Wufeng Dist."
+        },
+        {
+          "code": "270",
+          "name": "太平區",
+          "en": "Taiping Dist."
+        },
+        {
+          "code": "280",
+          "name": "大里區",
+          "en": "Dali Dist."
+        },
+        {
+          "code": "290",
+          "name": "和平區",
+          "en": "Heping Dist."
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "code": "67000",
+      "name": "臺南市",
+      "en": "Tainan City",
+      "kind": "直轄市長",
+      "isSix": true,
+      "region": "south",
+      "regionLabel": "南部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "新營區",
+          "en": "Xinying Dist."
+        },
+        {
+          "code": "020",
+          "name": "鹽水區",
+          "en": "Yanshui Dist."
+        },
+        {
+          "code": "030",
+          "name": "白河區",
+          "en": "Baihe Dist."
+        },
+        {
+          "code": "040",
+          "name": "柳營區",
+          "en": "Liuying Dist."
+        },
+        {
+          "code": "050",
+          "name": "後壁區",
+          "en": "Houbi Dist."
+        },
+        {
+          "code": "060",
+          "name": "東山區",
+          "en": "Dongshan Dist."
+        },
+        {
+          "code": "070",
+          "name": "麻豆區",
+          "en": "Madou Dist."
+        },
+        {
+          "code": "080",
+          "name": "下營區",
+          "en": "Xiaying Dist."
+        },
+        {
+          "code": "090",
+          "name": "六甲區",
+          "en": "Liujia Dist."
+        },
+        {
+          "code": "100",
+          "name": "官田區",
+          "en": "Guantian Dist."
+        },
+        {
+          "code": "110",
+          "name": "大內區",
+          "en": "Danei Dist."
+        },
+        {
+          "code": "120",
+          "name": "佳里區",
+          "en": "Jiali Dist."
+        },
+        {
+          "code": "130",
+          "name": "學甲區",
+          "en": "Xuejia Dist."
+        },
+        {
+          "code": "140",
+          "name": "西港區",
+          "en": "Xigang Dist."
+        },
+        {
+          "code": "150",
+          "name": "七股區",
+          "en": "Qigu Dist."
+        },
+        {
+          "code": "160",
+          "name": "將軍區",
+          "en": "Jiangjun Dist."
+        },
+        {
+          "code": "170",
+          "name": "北門區",
+          "en": "Beimen Dist."
+        },
+        {
+          "code": "180",
+          "name": "新化區",
+          "en": "Xinhua Dist."
+        },
+        {
+          "code": "190",
+          "name": "善化區",
+          "en": "Shanhua Dist."
+        },
+        {
+          "code": "200",
+          "name": "新市區",
+          "en": "Xinshi Dist."
+        },
+        {
+          "code": "210",
+          "name": "安定區",
+          "en": "Anding Dist."
+        },
+        {
+          "code": "220",
+          "name": "山上區",
+          "en": "Shanshang Dist."
+        },
+        {
+          "code": "230",
+          "name": "玉井區",
+          "en": "Yujing Dist."
+        },
+        {
+          "code": "240",
+          "name": "楠西區",
+          "en": "Nanxi Dist."
+        },
+        {
+          "code": "250",
+          "name": "南化區",
+          "en": "Nanhua Dist."
+        },
+        {
+          "code": "260",
+          "name": "左鎮區",
+          "en": "Zuozhen Dist."
+        },
+        {
+          "code": "270",
+          "name": "仁德區",
+          "en": "Rende Dist."
+        },
+        {
+          "code": "280",
+          "name": "歸仁區",
+          "en": "Guiren Dist."
+        },
+        {
+          "code": "290",
+          "name": "關廟區",
+          "en": "Guanmiao Dist."
+        },
+        {
+          "code": "300",
+          "name": "龍崎區",
+          "en": "Longqi Dist."
+        },
+        {
+          "code": "310",
+          "name": "永康區",
+          "en": "Yongkang Dist."
+        },
+        {
+          "code": "320",
+          "name": "東區",
+          "en": "East Dist."
+        },
+        {
+          "code": "330",
+          "name": "南區",
+          "en": "South Dist."
+        },
+        {
+          "code": "340",
+          "name": "北區",
+          "en": "North Dist."
+        },
+        {
+          "code": "350",
+          "name": "安南區",
+          "en": "Annan Dist."
+        },
+        {
+          "code": "360",
+          "name": "安平區",
+          "en": "Anping Dist."
+        },
+        {
+          "code": "370",
+          "name": "中西區",
+          "en": "West Central Dist."
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "code": "64000",
+      "name": "高雄市",
+      "en": "Kaohsiung City",
+      "kind": "直轄市長",
+      "isSix": true,
+      "region": "south",
+      "regionLabel": "南部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "鹽埕區",
+          "en": "Yancheng Dist."
+        },
+        {
+          "code": "020",
+          "name": "鼓山區",
+          "en": "Gushan Dist."
+        },
+        {
+          "code": "030",
+          "name": "左營區",
+          "en": "Zuoying Dist."
+        },
+        {
+          "code": "040",
+          "name": "楠梓區",
+          "en": "Nanzi Dist."
+        },
+        {
+          "code": "050",
+          "name": "三民區",
+          "en": "Sanmin Dist."
+        },
+        {
+          "code": "060",
+          "name": "新興區",
+          "en": "Xinxing Dist."
+        },
+        {
+          "code": "070",
+          "name": "前金區",
+          "en": "Qianjin Dist."
+        },
+        {
+          "code": "080",
+          "name": "苓雅區",
+          "en": "Lingya Dist."
+        },
+        {
+          "code": "090",
+          "name": "前鎮區",
+          "en": "Qianzhen Dist."
+        },
+        {
+          "code": "100",
+          "name": "旗津區",
+          "en": "Qijin Dist."
+        },
+        {
+          "code": "110",
+          "name": "小港區",
+          "en": "Xiaogang Dist."
+        },
+        {
+          "code": "120",
+          "name": "鳳山區",
+          "en": "Fengshan Dist."
+        },
+        {
+          "code": "130",
+          "name": "林園區",
+          "en": "Linyuan Dist."
+        },
+        {
+          "code": "140",
+          "name": "大寮區",
+          "en": "Daliao Dist."
+        },
+        {
+          "code": "150",
+          "name": "大樹區",
+          "en": "Dashu Dist."
+        },
+        {
+          "code": "160",
+          "name": "大社區",
+          "en": "Dashe Dist."
+        },
+        {
+          "code": "170",
+          "name": "仁武區",
+          "en": "Renwu Dist."
+        },
+        {
+          "code": "180",
+          "name": "鳥松區",
+          "en": "Niaosong Dist."
+        },
+        {
+          "code": "190",
+          "name": "岡山區",
+          "en": "Gangshan Dist."
+        },
+        {
+          "code": "200",
+          "name": "橋頭區",
+          "en": "Qiaotou Dist."
+        },
+        {
+          "code": "210",
+          "name": "燕巢區",
+          "en": "Yanchao Dist."
+        },
+        {
+          "code": "220",
+          "name": "田寮區",
+          "en": "Tianliao Dist."
+        },
+        {
+          "code": "230",
+          "name": "阿蓮區",
+          "en": "Alian Dist."
+        },
+        {
+          "code": "240",
+          "name": "路竹區",
+          "en": "Luzhu Dist."
+        },
+        {
+          "code": "250",
+          "name": "湖內區",
+          "en": "Hunei Dist."
+        },
+        {
+          "code": "260",
+          "name": "茄萣區",
+          "en": "Qieding Dist."
+        },
+        {
+          "code": "270",
+          "name": "永安區",
+          "en": "Yong’an Dist."
+        },
+        {
+          "code": "280",
+          "name": "彌陀區",
+          "en": "Mituo Dist."
+        },
+        {
+          "code": "290",
+          "name": "梓官區",
+          "en": "Ziguan Dist."
+        },
+        {
+          "code": "300",
+          "name": "旗山區",
+          "en": "Qishan Dist."
+        },
+        {
+          "code": "310",
+          "name": "美濃區",
+          "en": "Meinong Dist."
+        },
+        {
+          "code": "320",
+          "name": "六龜區",
+          "en": "Liugui Dist."
+        },
+        {
+          "code": "330",
+          "name": "甲仙區",
+          "en": "Jiaxian Dist."
+        },
+        {
+          "code": "340",
+          "name": "杉林區",
+          "en": "Shanlin Dist."
+        },
+        {
+          "code": "350",
+          "name": "內門區",
+          "en": "Neimen Dist."
+        },
+        {
+          "code": "360",
+          "name": "茂林區",
+          "en": "Maolin Dist."
+        },
+        {
+          "code": "370",
+          "name": "桃源區",
+          "en": "Taoyuan Dist."
+        },
+        {
+          "code": "380",
+          "name": "那瑪夏區",
+          "en": "Namaxia Dist."
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "code": "10004",
+      "name": "新竹縣",
+      "en": "Hsinchu County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "north",
+      "regionLabel": "北部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "竹北市",
+          "en": "Zhubei City"
+        },
+        {
+          "code": "020",
+          "name": "竹東鎮",
+          "en": "Zhudong Township"
+        },
+        {
+          "code": "030",
+          "name": "新埔鎮",
+          "en": "Xinpu Township"
+        },
+        {
+          "code": "040",
+          "name": "關西鎮",
+          "en": "Guanxi Township"
+        },
+        {
+          "code": "050",
+          "name": "湖口鄉",
+          "en": "Hukou Township"
+        },
+        {
+          "code": "060",
+          "name": "新豐鄉",
+          "en": "Xinfeng Township"
+        },
+        {
+          "code": "070",
+          "name": "芎林鄉",
+          "en": "Qionglin Township"
+        },
+        {
+          "code": "080",
+          "name": "橫山鄉",
+          "en": "Hengshan Township"
+        },
+        {
+          "code": "090",
+          "name": "北埔鄉",
+          "en": "Beipu Township"
+        },
+        {
+          "code": "100",
+          "name": "寶山鄉",
+          "en": "Baoshan Township"
+        },
+        {
+          "code": "110",
+          "name": "峨眉鄉",
+          "en": "Emei Township"
+        },
+        {
+          "code": "120",
+          "name": "尖石鄉",
+          "en": "Jianshi Township"
+        },
+        {
+          "code": "130",
+          "name": "五峰鄉",
+          "en": "Wufeng Township"
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "code": "10005",
+      "name": "苗栗縣",
+      "en": "Miaoli County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "central",
+      "regionLabel": "中部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "苗栗市",
+          "en": "Miaoli City"
+        },
+        {
+          "code": "020",
+          "name": "苑裡鎮",
+          "en": "Yuanli Township"
+        },
+        {
+          "code": "030",
+          "name": "通霄鎮",
+          "en": "Tongxiao Township"
+        },
+        {
+          "code": "040",
+          "name": "竹南鎮",
+          "en": "Zhunan Township"
+        },
+        {
+          "code": "050",
+          "name": "頭份市",
+          "en": "Toufen City"
+        },
+        {
+          "code": "060",
+          "name": "後龍鎮",
+          "en": "Houlong Township"
+        },
+        {
+          "code": "070",
+          "name": "卓蘭鎮",
+          "en": "Zhuolan Township"
+        },
+        {
+          "code": "080",
+          "name": "大湖鄉",
+          "en": "Dahu Township"
+        },
+        {
+          "code": "090",
+          "name": "公館鄉",
+          "en": "Gongguan Township"
+        },
+        {
+          "code": "100",
+          "name": "銅鑼鄉",
+          "en": "Tongluo Township"
+        },
+        {
+          "code": "110",
+          "name": "南庄鄉",
+          "en": "Nanzhuang Township"
+        },
+        {
+          "code": "120",
+          "name": "頭屋鄉",
+          "en": "Touwu Township"
+        },
+        {
+          "code": "130",
+          "name": "三義鄉",
+          "en": "Sanyi Township"
+        },
+        {
+          "code": "140",
+          "name": "西湖鄉",
+          "en": "Xihu Township"
+        },
+        {
+          "code": "150",
+          "name": "造橋鄉",
+          "en": "Zaoqiao Township"
+        },
+        {
+          "code": "160",
+          "name": "三灣鄉",
+          "en": "Sanwan Township"
+        },
+        {
+          "code": "170",
+          "name": "獅潭鄉",
+          "en": "Shitan Township"
+        },
+        {
+          "code": "180",
+          "name": "泰安鄉",
+          "en": "Tai’an Township"
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "code": "10007",
+      "name": "彰化縣",
+      "en": "Changhua County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "central",
+      "regionLabel": "中部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "彰化市",
+          "en": "Changhua City"
+        },
+        {
+          "code": "020",
+          "name": "鹿港鎮",
+          "en": "Lukang Township"
+        },
+        {
+          "code": "030",
+          "name": "和美鎮",
+          "en": "Hemei Township"
+        },
+        {
+          "code": "040",
+          "name": "線西鄉",
+          "en": "Xianxi Township"
+        },
+        {
+          "code": "050",
+          "name": "伸港鄉",
+          "en": "Shengang Township"
+        },
+        {
+          "code": "060",
+          "name": "福興鄉",
+          "en": "Fuxing Township"
+        },
+        {
+          "code": "070",
+          "name": "秀水鄉",
+          "en": "Xiushui Township"
+        },
+        {
+          "code": "080",
+          "name": "花壇鄉",
+          "en": "Huatan Township"
+        },
+        {
+          "code": "090",
+          "name": "芬園鄉",
+          "en": "Fenyuan Township"
+        },
+        {
+          "code": "100",
+          "name": "員林市",
+          "en": "Yuanlin City"
+        },
+        {
+          "code": "110",
+          "name": "溪湖鎮",
+          "en": "Xihu Township"
+        },
+        {
+          "code": "120",
+          "name": "田中鎮",
+          "en": "Tianzhong Township"
+        },
+        {
+          "code": "130",
+          "name": "大村鄉",
+          "en": "Dacun Township"
+        },
+        {
+          "code": "140",
+          "name": "埔鹽鄉",
+          "en": "Puyan Township"
+        },
+        {
+          "code": "150",
+          "name": "埔心鄉",
+          "en": "Puxin Township"
+        },
+        {
+          "code": "160",
+          "name": "永靖鄉",
+          "en": "Yongjing Township"
+        },
+        {
+          "code": "170",
+          "name": "社頭鄉",
+          "en": "Shetou Township"
+        },
+        {
+          "code": "180",
+          "name": "二水鄉",
+          "en": "Ershui Township"
+        },
+        {
+          "code": "190",
+          "name": "北斗鎮",
+          "en": "Beidou Township"
+        },
+        {
+          "code": "200",
+          "name": "二林鎮",
+          "en": "Erlin Township"
+        },
+        {
+          "code": "210",
+          "name": "田尾鄉",
+          "en": "Tianwei Township"
+        },
+        {
+          "code": "220",
+          "name": "埤頭鄉",
+          "en": "Pitou Township"
+        },
+        {
+          "code": "230",
+          "name": "芳苑鄉",
+          "en": "Fangyuan Township"
+        },
+        {
+          "code": "240",
+          "name": "大城鄉",
+          "en": "Dacheng Township"
+        },
+        {
+          "code": "250",
+          "name": "竹塘鄉",
+          "en": "Zhutang Township"
+        },
+        {
+          "code": "260",
+          "name": "溪州鄉",
+          "en": "Xizhou Township"
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "code": "10008",
+      "name": "南投縣",
+      "en": "Nantou County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "central",
+      "regionLabel": "中部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "南投市",
+          "en": "Nantou City"
+        },
+        {
+          "code": "020",
+          "name": "埔里鎮",
+          "en": "Puli Township"
+        },
+        {
+          "code": "030",
+          "name": "草屯鎮",
+          "en": "Caotun Township"
+        },
+        {
+          "code": "040",
+          "name": "竹山鎮",
+          "en": "Zhushan Township"
+        },
+        {
+          "code": "050",
+          "name": "集集鎮",
+          "en": "Jiji Township"
+        },
+        {
+          "code": "060",
+          "name": "名間鄉",
+          "en": "Mingjian Township"
+        },
+        {
+          "code": "070",
+          "name": "鹿谷鄉",
+          "en": "Lugu Township"
+        },
+        {
+          "code": "080",
+          "name": "中寮鄉",
+          "en": "Zhongliao Township"
+        },
+        {
+          "code": "090",
+          "name": "魚池鄉",
+          "en": "Yuchi Township"
+        },
+        {
+          "code": "100",
+          "name": "國姓鄉",
+          "en": "Guoxing Township"
+        },
+        {
+          "code": "110",
+          "name": "水里鄉",
+          "en": "Shuili Township"
+        },
+        {
+          "code": "120",
+          "name": "信義鄉",
+          "en": "Xinyi Township"
+        },
+        {
+          "code": "130",
+          "name": "仁愛鄉",
+          "en": "Ren’ai Township"
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "code": "10009",
+      "name": "雲林縣",
+      "en": "Yunlin County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "central",
+      "regionLabel": "中部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "斗六市",
+          "en": "Douliu City"
+        },
+        {
+          "code": "020",
+          "name": "斗南鎮",
+          "en": "Dounan Township"
+        },
+        {
+          "code": "030",
+          "name": "虎尾鎮",
+          "en": "Huwei Township"
+        },
+        {
+          "code": "040",
+          "name": "西螺鎮",
+          "en": "Xiluo Township"
+        },
+        {
+          "code": "050",
+          "name": "土庫鎮",
+          "en": "Tuku Township"
+        },
+        {
+          "code": "060",
+          "name": "北港鎮",
+          "en": "Beigang Township"
+        },
+        {
+          "code": "070",
+          "name": "古坑鄉",
+          "en": "Gukeng Township"
+        },
+        {
+          "code": "080",
+          "name": "大埤鄉",
+          "en": "Dapi Township"
+        },
+        {
+          "code": "090",
+          "name": "莿桐鄉",
+          "en": "Citong Township"
+        },
+        {
+          "code": "100",
+          "name": "林內鄉",
+          "en": "Linnei Township"
+        },
+        {
+          "code": "110",
+          "name": "二崙鄉",
+          "en": "Erlun Township"
+        },
+        {
+          "code": "120",
+          "name": "崙背鄉",
+          "en": "Lunbei Township"
+        },
+        {
+          "code": "130",
+          "name": "麥寮鄉",
+          "en": "Mailiao Township"
+        },
+        {
+          "code": "140",
+          "name": "東勢鄉",
+          "en": "Dongshi Township"
+        },
+        {
+          "code": "150",
+          "name": "褒忠鄉",
+          "en": "Baozhong Township"
+        },
+        {
+          "code": "160",
+          "name": "臺西鄉",
+          "en": "Taixi Township"
+        },
+        {
+          "code": "170",
+          "name": "元長鄉",
+          "en": "Yuanzhang Township"
+        },
+        {
+          "code": "180",
+          "name": "四湖鄉",
+          "en": "Sihu Township"
+        },
+        {
+          "code": "190",
+          "name": "口湖鄉",
+          "en": "Kouhu Township"
+        },
+        {
+          "code": "200",
+          "name": "水林鄉",
+          "en": "Shuilin Township"
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "code": "10010",
+      "name": "嘉義縣",
+      "en": "Chiayi County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "south",
+      "regionLabel": "南部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "太保市",
+          "en": "Taibao City"
+        },
+        {
+          "code": "020",
+          "name": "朴子市",
+          "en": "Puzi City"
+        },
+        {
+          "code": "030",
+          "name": "布袋鎮",
+          "en": "Budai Township"
+        },
+        {
+          "code": "040",
+          "name": "大林鎮",
+          "en": "Dalin Township"
+        },
+        {
+          "code": "050",
+          "name": "民雄鄉",
+          "en": "Minxiong Township"
+        },
+        {
+          "code": "060",
+          "name": "溪口鄉",
+          "en": "Xikou Township"
+        },
+        {
+          "code": "070",
+          "name": "新港鄉",
+          "en": "Xingang Township"
+        },
+        {
+          "code": "080",
+          "name": "六腳鄉",
+          "en": "Liujiao Township"
+        },
+        {
+          "code": "090",
+          "name": "東石鄉",
+          "en": "Dongshi Township"
+        },
+        {
+          "code": "100",
+          "name": "義竹鄉",
+          "en": "Yizhu Township"
+        },
+        {
+          "code": "110",
+          "name": "鹿草鄉",
+          "en": "Lucao Township"
+        },
+        {
+          "code": "120",
+          "name": "水上鄉",
+          "en": "Shuishang Township"
+        },
+        {
+          "code": "130",
+          "name": "中埔鄉",
+          "en": "Zhongpu Township"
+        },
+        {
+          "code": "140",
+          "name": "竹崎鄉",
+          "en": "Zhuqi Township"
+        },
+        {
+          "code": "150",
+          "name": "梅山鄉",
+          "en": "Meishan Township"
+        },
+        {
+          "code": "160",
+          "name": "番路鄉",
+          "en": "Fanlu Township"
+        },
+        {
+          "code": "170",
+          "name": "大埔鄉",
+          "en": "Dapu Township"
+        },
+        {
+          "code": "180",
+          "name": "阿里山鄉",
+          "en": "Alishan Township"
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "code": "10013",
+      "name": "屏東縣",
+      "en": "Pingtung County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "south",
+      "regionLabel": "南部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "屏東市",
+          "en": "Pingtung City"
+        },
+        {
+          "code": "020",
+          "name": "潮州鎮",
+          "en": "Chaozhou Township"
+        },
+        {
+          "code": "030",
+          "name": "東港鎮",
+          "en": "Donggang Township"
+        },
+        {
+          "code": "040",
+          "name": "恆春鎮",
+          "en": "Hengchun Township"
+        },
+        {
+          "code": "050",
+          "name": "萬丹鄉",
+          "en": "Wandan Township"
+        },
+        {
+          "code": "060",
+          "name": "長治鄉",
+          "en": "Changzhi Township"
+        },
+        {
+          "code": "070",
+          "name": "麟洛鄉",
+          "en": "Linluo Township"
+        },
+        {
+          "code": "080",
+          "name": "九如鄉",
+          "en": "Jiuru Township"
+        },
+        {
+          "code": "090",
+          "name": "里港鄉",
+          "en": "Ligang Township"
+        },
+        {
+          "code": "100",
+          "name": "鹽埔鄉",
+          "en": "Yanpu Township"
+        },
+        {
+          "code": "110",
+          "name": "高樹鄉",
+          "en": "Gaoshu Township"
+        },
+        {
+          "code": "120",
+          "name": "萬巒鄉",
+          "en": "Wanluan Township"
+        },
+        {
+          "code": "130",
+          "name": "內埔鄉",
+          "en": "Neipu Township"
+        },
+        {
+          "code": "140",
+          "name": "竹田鄉",
+          "en": "Zhutian Township"
+        },
+        {
+          "code": "150",
+          "name": "新埤鄉",
+          "en": "Xinpi Township"
+        },
+        {
+          "code": "160",
+          "name": "枋寮鄉",
+          "en": "Fangliao Township"
+        },
+        {
+          "code": "170",
+          "name": "新園鄉",
+          "en": "Xinyuan Township"
+        },
+        {
+          "code": "180",
+          "name": "崁頂鄉",
+          "en": "Kanding Township"
+        },
+        {
+          "code": "190",
+          "name": "林邊鄉",
+          "en": "Linbian Township"
+        },
+        {
+          "code": "200",
+          "name": "南州鄉",
+          "en": "Nanzhou Township"
+        },
+        {
+          "code": "210",
+          "name": "佳冬鄉",
+          "en": "Jiadong Township"
+        },
+        {
+          "code": "220",
+          "name": "琉球鄉",
+          "en": "Liuqiu Township"
+        },
+        {
+          "code": "230",
+          "name": "車城鄉",
+          "en": "Checheng Township"
+        },
+        {
+          "code": "240",
+          "name": "滿州鄉",
+          "en": "Manzhou Township"
+        },
+        {
+          "code": "250",
+          "name": "枋山鄉",
+          "en": "Fangshan Township"
+        },
+        {
+          "code": "260",
+          "name": "三地門鄉",
+          "en": "Sandimen Township"
+        },
+        {
+          "code": "270",
+          "name": "霧臺鄉",
+          "en": "Wutai Township"
+        },
+        {
+          "code": "280",
+          "name": "瑪家鄉",
+          "en": "Majia Township"
+        },
+        {
+          "code": "290",
+          "name": "泰武鄉",
+          "en": "Taiwu Township"
+        },
+        {
+          "code": "300",
+          "name": "來義鄉",
+          "en": "Laiyi Township"
+        },
+        {
+          "code": "310",
+          "name": "春日鄉",
+          "en": "Chunri Township"
+        },
+        {
+          "code": "320",
+          "name": "獅子鄉",
+          "en": "Shizi Township"
+        },
+        {
+          "code": "330",
+          "name": "牡丹鄉",
+          "en": "Mudan Township"
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "code": "10002",
+      "name": "宜蘭縣",
+      "en": "Yilan County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "north",
+      "regionLabel": "北部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "宜蘭市",
+          "en": "Yilan City"
+        },
+        {
+          "code": "020",
+          "name": "羅東鎮",
+          "en": "Luodong Township"
+        },
+        {
+          "code": "030",
+          "name": "蘇澳鎮",
+          "en": "Su’ao Township"
+        },
+        {
+          "code": "040",
+          "name": "頭城鎮",
+          "en": "Toucheng Township"
+        },
+        {
+          "code": "050",
+          "name": "礁溪鄉",
+          "en": "Jiaoxi Township"
+        },
+        {
+          "code": "060",
+          "name": "壯圍鄉",
+          "en": "Zhuangwei Township"
+        },
+        {
+          "code": "070",
+          "name": "員山鄉",
+          "en": "Yuanshan Township"
+        },
+        {
+          "code": "080",
+          "name": "冬山鄉",
+          "en": "Dongshan Township"
+        },
+        {
+          "code": "090",
+          "name": "五結鄉",
+          "en": "Wujie Township"
+        },
+        {
+          "code": "100",
+          "name": "三星鄉",
+          "en": "Sanxing Township"
+        },
+        {
+          "code": "110",
+          "name": "大同鄉",
+          "en": "Datong Township"
+        },
+        {
+          "code": "120",
+          "name": "南澳鄉",
+          "en": "Nan’ao Township"
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "code": "10015",
+      "name": "花蓮縣",
+      "en": "Hualien County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "east",
+      "regionLabel": "東部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "花蓮市",
+          "en": "Hualien City"
+        },
+        {
+          "code": "020",
+          "name": "鳳林鎮",
+          "en": "Fenglin Township"
+        },
+        {
+          "code": "030",
+          "name": "玉里鎮",
+          "en": "Yuli Township"
+        },
+        {
+          "code": "040",
+          "name": "新城鄉",
+          "en": "Xincheng Township"
+        },
+        {
+          "code": "050",
+          "name": "吉安鄉",
+          "en": "Ji’an Township"
+        },
+        {
+          "code": "060",
+          "name": "壽豐鄉",
+          "en": "Shoufeng Township"
+        },
+        {
+          "code": "070",
+          "name": "光復鄉",
+          "en": "Guangfu Township"
+        },
+        {
+          "code": "080",
+          "name": "豐濱鄉",
+          "en": "Fengbin Township"
+        },
+        {
+          "code": "090",
+          "name": "瑞穗鄉",
+          "en": "Ruisui Township"
+        },
+        {
+          "code": "100",
+          "name": "富里鄉",
+          "en": "Fuli Township"
+        },
+        {
+          "code": "110",
+          "name": "秀林鄉",
+          "en": "Xiulin Township"
+        },
+        {
+          "code": "120",
+          "name": "萬榮鄉",
+          "en": "Wanrong Township"
+        },
+        {
+          "code": "130",
+          "name": "卓溪鄉",
+          "en": "Zhuoxi Township"
+        }
+      ]
+    },
+    {
+      "order": 15,
+      "code": "10014",
+      "name": "臺東縣",
+      "en": "Taitung County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "east",
+      "regionLabel": "東部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "臺東市",
+          "en": "Taitung City"
+        },
+        {
+          "code": "020",
+          "name": "成功鎮",
+          "en": "Chenggong Township"
+        },
+        {
+          "code": "030",
+          "name": "關山鎮",
+          "en": "Guanshan Township"
+        },
+        {
+          "code": "040",
+          "name": "卑南鄉",
+          "en": "Beinan Township"
+        },
+        {
+          "code": "050",
+          "name": "鹿野鄉",
+          "en": "Luye Township"
+        },
+        {
+          "code": "060",
+          "name": "池上鄉",
+          "en": "Chishang Township"
+        },
+        {
+          "code": "070",
+          "name": "東河鄉",
+          "en": "Donghe Township"
+        },
+        {
+          "code": "080",
+          "name": "長濱鄉",
+          "en": "Changbin Township"
+        },
+        {
+          "code": "090",
+          "name": "太麻里鄉",
+          "en": "Taimali Township"
+        },
+        {
+          "code": "100",
+          "name": "大武鄉",
+          "en": "Dawu Township"
+        },
+        {
+          "code": "110",
+          "name": "綠島鄉",
+          "en": "Ludao Township"
+        },
+        {
+          "code": "120",
+          "name": "海端鄉",
+          "en": "Haiduan Township"
+        },
+        {
+          "code": "130",
+          "name": "延平鄉",
+          "en": "Yanping Township"
+        },
+        {
+          "code": "140",
+          "name": "金峰鄉",
+          "en": "Jinfeng Township"
+        },
+        {
+          "code": "150",
+          "name": "達仁鄉",
+          "en": "Daren Township"
+        },
+        {
+          "code": "160",
+          "name": "蘭嶼鄉",
+          "en": "Lanyu Township"
+        }
+      ]
+    },
+    {
+      "order": 16,
+      "code": "10016",
+      "name": "澎湖縣",
+      "en": "Penghu County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "islands",
+      "regionLabel": "離島",
+      "districts": [
+        {
+          "code": "010",
+          "name": "馬公市",
+          "en": "Magong City"
+        },
+        {
+          "code": "020",
+          "name": "湖西鄉",
+          "en": "Huxi Township"
+        },
+        {
+          "code": "030",
+          "name": "白沙鄉",
+          "en": "Baisha Township"
+        },
+        {
+          "code": "040",
+          "name": "西嶼鄉",
+          "en": "Xiyu Township"
+        },
+        {
+          "code": "050",
+          "name": "望安鄉",
+          "en": "Wang’an Township"
+        },
+        {
+          "code": "060",
+          "name": "七美鄉",
+          "en": "Qimei Township"
+        }
+      ]
+    },
+    {
+      "order": 17,
+      "code": "09020",
+      "name": "金門縣",
+      "en": "Kinmen County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "islands",
+      "regionLabel": "離島",
+      "districts": [
+        {
+          "code": "010",
+          "name": "金城鎮",
+          "en": "Jincheng Township"
+        },
+        {
+          "code": "020",
+          "name": "金沙鎮",
+          "en": "Jinsha Township"
+        },
+        {
+          "code": "030",
+          "name": "金湖鎮",
+          "en": "Jinhu Township"
+        },
+        {
+          "code": "040",
+          "name": "金寧鄉",
+          "en": "Jinning Township"
+        },
+        {
+          "code": "050",
+          "name": "烈嶼鄉",
+          "en": "Lieyu Township"
+        },
+        {
+          "code": "060",
+          "name": "烏坵鄉",
+          "en": "Wuqiu Township"
+        }
+      ]
+    },
+    {
+      "order": 18,
+      "code": "09007",
+      "name": "連江縣",
+      "en": "Lienchiang County",
+      "kind": "縣長",
+      "isSix": false,
+      "region": "islands",
+      "regionLabel": "離島",
+      "districts": [
+        {
+          "code": "010",
+          "name": "南竿鄉",
+          "en": "Nangan Township"
+        },
+        {
+          "code": "020",
+          "name": "北竿鄉",
+          "en": "Beigan Township"
+        },
+        {
+          "code": "030",
+          "name": "莒光鄉",
+          "en": "Juguang Township"
+        },
+        {
+          "code": "040",
+          "name": "東引鄉",
+          "en": "Dongyin Township"
+        }
+      ]
+    },
+    {
+      "order": 19,
+      "code": "10017",
+      "name": "基隆市",
+      "en": "Keelung City",
+      "kind": "市長",
+      "isSix": false,
+      "region": "north",
+      "regionLabel": "北部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "中正區",
+          "en": "Zhongzheng Dist."
+        },
+        {
+          "code": "020",
+          "name": "七堵區",
+          "en": "Qidu Dist."
+        },
+        {
+          "code": "030",
+          "name": "暖暖區",
+          "en": "Nuannuan Dist."
+        },
+        {
+          "code": "040",
+          "name": "仁愛區",
+          "en": "Ren’ai Dist."
+        },
+        {
+          "code": "050",
+          "name": "中山區",
+          "en": "Zhongshan Dist."
+        },
+        {
+          "code": "060",
+          "name": "安樂區",
+          "en": "Anle Dist."
+        },
+        {
+          "code": "070",
+          "name": "信義區",
+          "en": "Xinyi Dist."
+        }
+      ]
+    },
+    {
+      "order": 20,
+      "code": "10018",
+      "name": "新竹市",
+      "en": "Hsinchu City",
+      "kind": "市長",
+      "isSix": false,
+      "region": "north",
+      "regionLabel": "北部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "東區",
+          "en": "East Dist."
+        },
+        {
+          "code": "020",
+          "name": "北區",
+          "en": "North Dist."
+        },
+        {
+          "code": "030",
+          "name": "香山區",
+          "en": "Xiangshan Dist."
+        }
+      ]
+    },
+    {
+      "order": 21,
+      "code": "10020",
+      "name": "嘉義市",
+      "en": "Chiayi City",
+      "kind": "市長",
+      "isSix": false,
+      "region": "south",
+      "regionLabel": "南部",
+      "districts": [
+        {
+          "code": "010",
+          "name": "東區",
+          "en": "East Dist."
+        },
+        {
+          "code": "020",
+          "name": "西區",
+          "en": "West Dist."
+        }
+      ]
+    }
+  ]
+}

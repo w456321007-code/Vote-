@@ -1,0 +1,209 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+function getWsUrl() {
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${proto}//${window.location.host}/ws`;
+}
+
+export function useElectionSocket(selectedCityCode) {
+  const [connected, setConnected] = useState(false);
+  const [latencyMs, setLatencyMs] = useState(null);
+  const [electionTitle, setElectionTitle] = useState('115年直轄市長及縣市長選舉');
+  const [summary, setSummary] = useState(null);
+  const [citiesMap, setCitiesMap] = useState(() => new Map());
+  const [events, setEvents] = useState([]);
+  const [telemetry, setTelemetry] = useState(null);
+  const [recentUpdatedCodes, setRecentUpdatedCodes] = useState(() => new Set());
+  const [districtsByCity, setDistrictsByCity] = useState(() => ({}));
+  const [lastPushAt, setLastPushAt] = useState(null);
+
+  const wsRef = useRef(null);
+  const flashTimersRef = useRef(new Map());
+  const selectedRef = useRef(selectedCityCode);
+  selectedRef.current = selectedCityCode;
+
+  const markFlashed = useCallback((codes) => {
+    if (!codes.length) return;
+    setRecentUpdatedCodes((prev) => {
+      const next = new Set(prev);
+      codes.forEach((c) => next.add(c));
+      return next;
+    });
+
+    codes.forEach((code) => {
+      const existing = flashTimersRef.current.get(code);
+      if (existing) clearTimeout(existing);
+      const timer = setTimeout(() => {
+        setRecentUpdatedCodes((prev) => {
+          const next = new Set(prev);
+          next.delete(code);
+          return next;
+        });
+        flashTimersRef.current.delete(code);
+      }, 2400);
+      flashTimersRef.current.set(code, timer);
+    });
+  }, []);
+
+  // Fallback HTTP hydration in case WS takes a moment
+  useEffect(() => {
+    fetch('/api/snapshot')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        if (data.election) setElectionTitle(data.election);
+        if (data.summary) setSummary(data.summary);
+        if (data.telemetry) setTelemetry(data.telemetry);
+        if (Array.isArray(data.events)) setEvents(data.events);
+        if (Array.isArray(data.cities)) {
+          setCitiesMap(new Map(data.cities.map((c) => [c.code, c])));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    let reconnectTimer = null;
+    let pingTimer = null;
+    let attempt = 0;
+
+    function connect() {
+      if (!alive) return;
+      const ws = new WebSocket(getWsUrl());
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        if (!alive) return;
+        attempt = 0;
+        setConnected(true);
+        ws.send(JSON.stringify({ type: 'ping', t: Date.now() }));
+        if (selectedRef.current) {
+          ws.send(JSON.stringify({ type: 'watch_city', cityCode: selectedRef.current }));
+        }
+        pingTimer = setInterval(() => {
+          if (ws.readyState === 1) {
+            ws.send(JSON.stringify({ type: 'ping', t: Date.now() }));
+          }
+        }, 12000);
+      };
+
+      ws.onmessage = (evt) => {
+        if (!alive) return;
+        let msg;
+        try {
+          msg = JSON.parse(evt.data);
+        } catch {
+          return;
+        }
+
+        if (msg.type === 'pong' && typeof msg.t === 'number') {
+          setLatencyMs(Math.max(1, Date.now() - msg.t));
+          return;
+        }
+
+        if (msg.type === 'init') {
+          if (msg.election) setElectionTitle(msg.election);
+          if (msg.summary) setSummary(msg.summary);
+          if (msg.telemetry) setTelemetry(msg.telemetry);
+          if (Array.isArray(msg.events)) setEvents(msg.events);
+          if (Array.isArray(msg.cities)) {
+            setCitiesMap(new Map(msg.cities.map((c) => [c.code, c])));
+          }
+          setLastPushAt(msg.serverTime || new Date().toISOString());
+          return;
+        }
+
+        if (msg.type === 'city_updates') {
+          const updatedCodes = [];
+          if (Array.isArray(msg.cities)) {
+            setCitiesMap((prev) => {
+              const next = new Map(prev);
+              for (const c of msg.cities) {
+                next.set(c.code, c);
+                if (c.deltaTotalVotes > 0 || c.deltaStations > 0) {
+                  updatedCodes.push(c.code);
+                }
+              }
+              return next;
+            });
+            markFlashed(updatedCodes);
+          }
+          if (msg.summary) setSummary(msg.summary);
+          if (msg.telemetry) setTelemetry(msg.telemetry);
+          if (Array.isArray(msg.events) && msg.events.length > 0) {
+            setEvents((prev) => [...msg.events.reverse(), ...prev].slice(0, 60));
+          }
+          setLastPushAt(msg.serverTime || new Date().toISOString());
+          return;
+        }
+
+        if (msg.type === 'district_updates' && msg.cityCode) {
+          setDistrictsByCity((prev) => ({
+            ...prev,
+            [msg.cityCode]: msg.districts || [],
+          }));
+          return;
+        }
+
+        if (msg.type === 'telemetry' && msg.telemetry) {
+          setTelemetry(msg.telemetry);
+        }
+      };
+
+      ws.onclose = () => {
+        if (!alive) return;
+        setConnected(false);
+        if (pingTimer) clearInterval(pingTimer);
+        const delay = Math.min(8000, 1000 * Math.pow(1.6, attempt++));
+        reconnectTimer = setTimeout(connect, delay);
+      };
+
+      ws.onerror = () => {
+        ws.close();
+      };
+    }
+
+    connect();
+
+    return () => {
+      alive = false;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (pingTimer) clearInterval(pingTimer);
+      if (wsRef.current) wsRef.current.close();
+      for (const t of flashTimersRef.current.values()) clearTimeout(t);
+    };
+  }, [markFlashed]);
+
+  // Subscribe/unsubscribe watched city for live district updates
+  useEffect(() => {
+    const ws = wsRef.current;
+    if (ws && ws.readyState === 1) {
+      ws.send(JSON.stringify({ type: 'watch_city', cityCode: selectedCityCode || null }));
+    }
+  }, [selectedCityCode]);
+
+  const forceSync = useCallback(async (cityCode = null) => {
+    const q = cityCode ? `?city=${encodeURIComponent(cityCode)}` : '';
+    const res = await fetch(`/api/sync${q}`, { method: 'POST' });
+    return res.json();
+  }, []);
+
+  const cities = Array.from(citiesMap.values()).sort((a, b) => a.order - b.order);
+
+  return {
+    connected,
+    latencyMs,
+    electionTitle,
+    summary,
+    cities,
+    citiesMap,
+    events,
+    telemetry,
+    recentUpdatedCodes,
+    districtsByCity,
+    setDistrictsByCity,
+    lastPushAt,
+    forceSync,
+  };
+}
